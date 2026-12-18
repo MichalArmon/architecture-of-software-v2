@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 
 import preset from "../presets/pavilion-view.json";
 
@@ -17,6 +17,14 @@ export function createNetworkData(nodeTargets, nodeSizes) {
   const particleTargets = [];
   const particlePhases = [];
 
+  const spherePositions = [];
+  const sphereTargets = [];
+  const sphereSizes = [];
+
+  const bokehPositions = [];
+  const bokehSizes = [];
+  const bokehPhases = [];
+
   const nodes = [];
 
   let seed = 42;
@@ -26,8 +34,6 @@ export function createNetworkData(nodeTargets, nodeSizes) {
 
     return seed / 4294967296;
   }
-
-  // Gaussian random distribution
 
   function gaussian() {
     const u = Math.max(random(), 0.000001);
@@ -42,7 +48,11 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     preset.camera.quaternion,
   );
 
-  // NETWORK AND BACKGROUND PARAMETERS
+  function toWorld(x, y, z) {
+    return new THREE.Vector3(x, y, z).applyQuaternion(orientation).add(center);
+  }
+
+  // NETWORK PARAMETERS
 
   const networkWidth = 9.5;
   const networkHeight = 6;
@@ -52,7 +62,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
   const backgroundHeight = 7;
   const backgroundDepth = 5;
 
-  // New position for every galaxy node
+  // Network nodes and background particles
 
   for (let i = 0; i < nodeSizes.length; i++) {
     const isMainNode = nodeSizes[i] >= 10;
@@ -60,13 +70,10 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     let target;
 
     if (isMainNode) {
-      // Organic elliptical distribution
-
       const angle = random() * Math.PI * 2;
-
       const radius = Math.sqrt(random());
 
-      target = new THREE.Vector3(
+      target = toWorld(
         Math.cos(angle) * radius * networkWidth,
 
         Math.sin(angle) * radius * networkHeight,
@@ -74,11 +81,9 @@ export function createNetworkData(nodeTargets, nodeSizes) {
         (random() - 0.5) * networkDepth,
       );
     } else {
-      // Background particles without rectangular edges
-
       const spread = random() > 0.75 ? 1.5 : 0.65;
 
-      target = new THREE.Vector3(
+      target = toWorld(
         gaussian() * backgroundWidth * spread,
 
         gaussian() * backgroundHeight * spread,
@@ -86,9 +91,6 @@ export function createNetworkData(nodeTargets, nodeSizes) {
         (random() - 0.5) * backgroundDepth,
       );
     }
-
-    target.applyQuaternion(orientation);
-    target.add(center);
 
     targets.push(target.x, target.y, target.z);
 
@@ -107,7 +109,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     }
   }
 
-  // Select central connected nodes
+  // Select connected nodes
 
   const selectedNodes = nodes.filter((_, i) => i % 2 === 0).slice(0, 90);
 
@@ -124,19 +126,11 @@ export function createNetworkData(nodeTargets, nodeSizes) {
 
     connections.add(key);
 
-    // Original galaxy positions
-
     linePositions.push(...a.source.toArray(), ...b.source.toArray());
-
-    // Final network positions
 
     lineTargets.push(...a.target.toArray(), ...b.target.toArray());
 
-    // Individual connection brightness
-
     lineStrengths.push(strength, strength);
-
-    // Moving particles
 
     particlePositions.push(...a.target.toArray());
 
@@ -145,8 +139,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     particlePhases.push(random());
   }
 
-  // 1. MINIMUM SPANNING TREE
-  // Connect all selected nodes into one network
+  // MINIMUM SPANNING TREE
 
   if (selectedNodes.length > 0) {
     const connected = [selectedNodes[0]];
@@ -183,7 +176,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     }
   }
 
-  // 2. SHORT, MEDIUM AND LONG CONNECTIONS
+  // SHORT, MEDIUM AND LONG CONNECTIONS
 
   selectedNodes.forEach((a, i) => {
     const neighbors = selectedNodes
@@ -203,7 +196,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
       connect(a, node, 0.9);
     });
 
-    // Medium-distance connections
+    // Medium connections
 
     if (i % 2 === 0) {
       const mediumNeighbors = neighbors.slice(3, 8);
@@ -216,11 +209,12 @@ export function createNetworkData(nodeTargets, nodeSizes) {
       }
     }
 
-    // Long-distance connections
+    // Long connections
 
     if (i % 5 === 0) {
       const longNeighbors = neighbors
         .slice(9, 20)
+
         .filter((neighbor) => neighbor.distance < 12);
 
       if (longNeighbors.length > 0) {
@@ -231,13 +225,43 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     }
   });
 
+  // GOLDEN SPHERES
+
+  selectedNodes.forEach((node, i) => {
+    if (i % 2 === 0) {
+      spherePositions.push(...node.source.toArray());
+
+      sphereTargets.push(...node.target.toArray());
+
+      sphereSizes.push(0.08 + random() * 0.14);
+    }
+  });
+
+  // BOKEH PARTICLES
+
+  for (let i = 0; i < 350; i++) {
+    const foreground = random() > 0.6;
+
+    const position = toWorld(
+      gaussian() * 15,
+
+      gaussian() * 8,
+
+      foreground ? 3 + random() * 6 : -3 - random() * 8,
+    );
+
+    bokehPositions.push(...position.toArray());
+
+    bokehSizes.push(foreground ? 8 + random() * 24 : 2 + random() * 8);
+
+    bokehPhases.push(random() * Math.PI * 2);
+  }
+
   return {
     targets: new Float32Array(targets),
 
     linePositions: new Float32Array(linePositions),
-
     lineTargets: new Float32Array(lineTargets),
-
     lineStrengths: new Float32Array(lineStrengths),
 
     particlePositions: new Float32Array(particlePositions),
@@ -245,6 +269,18 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     particleTargets: new Float32Array(particleTargets),
 
     particlePhases: new Float32Array(particlePhases),
+
+    spherePositions: new Float32Array(spherePositions),
+
+    sphereTargets: new Float32Array(sphereTargets),
+
+    sphereSizes: new Float32Array(sphereSizes),
+
+    bokehPositions: new Float32Array(bokehPositions),
+
+    bokehSizes: new Float32Array(bokehSizes),
+
+    bokehPhases: new Float32Array(bokehPhases),
   };
 }
 
@@ -316,7 +352,7 @@ const particleVertexShader = `
     gl_PointSize = clamp(
       12.0 * (24.0 / max(1.0, -mvPosition.z)),
       2.0,
-      25.0
+      30.0
     );
   }
 `;
@@ -352,9 +388,143 @@ const particleFragmentShader = `
   }
 `;
 
+// BOKEH VERTEX SHADER
+
+const bokehVertexShader = `
+  uniform float uTime;
+
+  attribute float aSize;
+  attribute float aPhase;
+
+  varying float vTwinkle;
+
+  void main() {
+    vec3 p = position;
+
+    p.y += sin(uTime * 0.2 + aPhase) * 0.15;
+
+    vec4 mvPosition =
+      modelViewMatrix * vec4(p, 1.0);
+
+    gl_Position =
+      projectionMatrix * mvPosition;
+
+    gl_PointSize = clamp(
+      aSize * (22.0 / max(1.0, -mvPosition.z)),
+      1.0,
+      64.0
+    );
+
+    vTwinkle =
+      0.7 + 0.3 * sin(uTime * 0.7 + aPhase);
+  }
+`;
+
+// BOKEH FRAGMENT SHADER
+
+const bokehFragmentShader = `
+  uniform float uProgress;
+
+  varying float vTwinkle;
+
+  void main() {
+    float d = length(
+      gl_PointCoord - vec2(0.5)
+    );
+
+    float blur =
+      pow(
+        max(0.0, 1.0 - d * 2.0),
+        1.8
+      );
+
+    float alpha =
+      blur *
+      vTwinkle *
+      0.55 *
+      smoothstep(0.5, 1.0, uProgress);
+
+    if (d > 0.5) discard;
+
+    gl_FragColor = vec4(
+      1.0,
+      0.76,
+      0.38,
+      alpha
+    );
+  }
+`;
+
+// ATMOSPHERIC BACKGROUND SHADER
+
+const backgroundVertexShader = `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+
+    gl_Position = vec4(
+      position.xy,
+      0.9999,
+      1.0
+    );
+  }
+`;
+
+const backgroundFragmentShader = `
+  uniform float uProgress;
+
+  varying vec2 vUv;
+
+  void main() {
+    vec3 darkBlue = vec3(
+      0.025,
+      0.045,
+      0.085
+    );
+
+    vec3 teal = vec3(
+      0.015,
+      0.18,
+      0.24
+    );
+
+    float glowA = exp(
+      -length(
+        vUv - vec2(0.2, 0.35)
+      ) * 3.8
+    );
+
+    float glowB = exp(
+      -length(
+        vUv - vec2(0.8, 0.65)
+      ) * 4.5
+    );
+
+    vec3 color =
+      darkBlue +
+      teal * glowA * 0.7 +
+      teal * glowB * 0.35;
+
+    float alpha =
+      smoothstep(0.2, 1.0, uProgress);
+
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
+
 function PavilionNetwork({ data, progress }) {
+  const camera = useThree((state) => state.camera);
+
   const lineMaterial = useRef();
   const particleMaterial = useRef();
+  const bokehMaterial = useRef();
+  const backgroundMaterial = useRef();
+
+  const spheresRef = useRef();
+  const sphereMaterial = useRef();
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const uniforms = useMemo(
     () => ({
@@ -364,20 +534,114 @@ function PavilionNetwork({ data, progress }) {
     [],
   );
 
+  // CAMERA POSITIONS
+
+  const cameraStart = useMemo(
+    () => new THREE.Vector3().fromArray(preset.camera.position),
+    [],
+  );
+
+  const cameraTarget = useMemo(
+    () => new THREE.Vector3().fromArray(preset.camera.target),
+    [],
+  );
+
+  const cameraEnd = useMemo(() => {
+    return cameraStart.clone().lerp(cameraTarget, 0.28);
+  }, [cameraStart, cameraTarget]);
+
+  // UPDATE ANIMATION
+
   useFrame(({ clock }) => {
-    const materials = [lineMaterial.current, particleMaterial.current];
+    const p = progress.current;
+
+    const materials = [
+      lineMaterial.current,
+      particleMaterial.current,
+      bokehMaterial.current,
+      backgroundMaterial.current,
+    ];
 
     materials.forEach((material) => {
       if (!material) return;
 
-      material.uniforms.uProgress.value = progress.current;
+      material.uniforms.uProgress.value = p;
 
       material.uniforms.uTime.value = clock.elapsedTime;
     });
+
+    // Camera moves into network
+
+    if (p > 0) {
+      const zoom = THREE.MathUtils.smoothstep(p, 0.65, 1);
+
+      camera.position.lerpVectors(cameraStart, cameraEnd, zoom);
+    }
+
+    // Animate golden spheres
+
+    const sphereProgress = THREE.MathUtils.smoothstep(p, 0.75, 1);
+
+    if (sphereMaterial.current) {
+      sphereMaterial.current.opacity = sphereProgress;
+    }
+
+    if (spheresRef.current) {
+      spheresRef.current.visible = sphereProgress > 0;
+
+      for (let i = 0; i < data.sphereSizes.length; i++) {
+        const index = i * 3;
+
+        dummy.position.set(
+          THREE.MathUtils.lerp(
+            data.spherePositions[index],
+            data.sphereTargets[index],
+            p,
+          ),
+
+          THREE.MathUtils.lerp(
+            data.spherePositions[index + 1],
+            data.sphereTargets[index + 1],
+            p,
+          ),
+
+          THREE.MathUtils.lerp(
+            data.spherePositions[index + 2],
+            data.sphereTargets[index + 2],
+            p,
+          ),
+        );
+
+        dummy.scale.setScalar(data.sphereSizes[i] * sphereProgress);
+
+        dummy.updateMatrix();
+
+        spheresRef.current.setMatrixAt(i, dummy.matrix);
+      }
+
+      spheresRef.current.instanceMatrix.needsUpdate = true;
+    }
   });
 
   return (
     <group>
+      {/* ATMOSPHERIC BACKGROUND */}
+
+      <mesh frustumCulled={false} renderOrder={-100}>
+        <planeGeometry args={[2, 2]} />
+
+        <shaderMaterial
+          ref={backgroundMaterial}
+          uniforms={uniforms}
+          vertexShader={backgroundVertexShader}
+          fragmentShader={backgroundFragmentShader}
+          transparent
+          depthTest={false}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
       {/* NETWORK CONNECTIONS */}
 
       <lineSegments frustumCulled={false}>
@@ -410,7 +674,63 @@ function PavilionNetwork({ data, progress }) {
         />
       </lineSegments>
 
-      {/* MOVING PARTICLES */}
+      {/* GOLDEN SPHERES */}
+
+      <instancedMesh
+        ref={spheresRef}
+        args={[undefined, undefined, data.sphereSizes.length]}
+        frustumCulled={false}
+        renderOrder={1}
+        visible={false}
+      >
+        <sphereGeometry args={[1, 20, 20]} />
+
+        <meshPhongMaterial
+          ref={sphereMaterial}
+          color="#E8B64F"
+          emissive="#A85D10"
+          emissiveIntensity={0.35}
+          shininess={90}
+          specular="#FFF1CC"
+          transparent
+          opacity={0}
+          depthWrite={false}
+        />
+      </instancedMesh>
+
+      {/* BOKEH PARTICLES */}
+
+      <points frustumCulled={false} renderOrder={1}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            args={[data.bokehPositions, 3]}
+          />
+
+          <bufferAttribute
+            attach="attributes-aSize"
+            args={[data.bokehSizes, 1]}
+          />
+
+          <bufferAttribute
+            attach="attributes-aPhase"
+            args={[data.bokehPhases, 1]}
+          />
+        </bufferGeometry>
+
+        <shaderMaterial
+          ref={bokehMaterial}
+          uniforms={uniforms}
+          vertexShader={bokehVertexShader}
+          fragmentShader={bokehFragmentShader}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </points>
+
+      {/* MOVING DATA PARTICLES */}
 
       <points frustumCulled={false} renderOrder={3}>
         <bufferGeometry>
