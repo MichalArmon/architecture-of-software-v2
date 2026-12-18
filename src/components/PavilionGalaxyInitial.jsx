@@ -4,7 +4,7 @@ import { Line } from "@react-three/drei";
 
 import preset from "../presets/pavilion-view.json";
 
-// Particle layer
+// PARTICLE LAYER
 
 function ParticleLayer({ positions, color, size, texture }) {
   return (
@@ -28,23 +28,72 @@ function ParticleLayer({ positions, color, size, texture }) {
   );
 }
 
-// Line layer
+// LINE LAYER WITH TAPER AND FADE
 
-function LineLayer({ points, color, width }) {
-  if (points.length === 0) return null;
+function LineLayer({ layer, color, width }) {
+  const groups = useMemo(() => {
+    const result = [
+      {
+        points: [],
+        colors: [],
+        width: width * 0.35,
+      },
+      {
+        points: [],
+        colors: [],
+        width: width * 0.7,
+      },
+      {
+        points: [],
+        colors: [],
+        width,
+      },
+    ];
+
+    const baseColor = new THREE.Color(color);
+
+    for (let i = 0; i < layer.points.length; i += 2) {
+      const fadeA = layer.fades[i];
+      const fadeB = layer.fades[i + 1];
+
+      const averageFade = (fadeA + fadeB) / 2;
+
+      const groupIndex = averageFade < 0.3 ? 0 : averageFade < 0.7 ? 1 : 2;
+
+      const group = result[groupIndex];
+
+      group.points.push(layer.points[i], layer.points[i + 1]);
+
+      const colorA = baseColor.clone().multiplyScalar(fadeA);
+
+      const colorB = baseColor.clone().multiplyScalar(fadeB);
+
+      group.colors.push(colorA.toArray(), colorB.toArray());
+    }
+
+    return result;
+  }, [layer, color, width]);
 
   return (
-    <Line
-      points={points}
-      segments
-      color={color}
-      lineWidth={width}
-      transparent
-      opacity={0.55}
-      depthWrite={false}
-      toneMapped={false}
-      blending={THREE.AdditiveBlending}
-    />
+    <group>
+      {groups.map((group, i) =>
+        group.points.length > 0 ? (
+          <Line
+            key={i}
+            points={group.points}
+            vertexColors={group.colors}
+            segments
+            color="#FFFFFF"
+            lineWidth={group.width}
+            transparent
+            opacity={0.55}
+            depthWrite={false}
+            toneMapped={false}
+            blending={THREE.AdditiveBlending}
+          />
+        ) : null,
+      )}
+    </group>
   );
 }
 
@@ -95,16 +144,25 @@ function PavilionGalaxyInitial({ ribs }) {
   // GENERATE GEOMETRY
 
   const data = useMemo(() => {
-    const primaryLines = [];
-    const accentLines = [];
-    const blueLines = [];
-    const diagonalLines = [];
+    function createLayer() {
+      return {
+        points: [],
+        fades: [],
+      };
+    }
+
+    const primaryLines = createLayer();
+    const accentLines = createLayer();
+    const blueLines = createLayer();
+    const diagonalLines = createLayer();
 
     const geometryParticles = [];
     const highlightParticles = [];
 
     const goldDust = [];
     const blueDust = [];
+
+    const endDust = [];
 
     // Seeded random
 
@@ -129,52 +187,78 @@ function PavilionGalaxyInitial({ ribs }) {
       preset.camera.quaternion,
     );
 
-    // Add a line segment
+    // LINE END FADE PARAMETERS
 
-    function addLine(collection, a, b) {
-      collection.push([a.x, a.y, a.z], [b.x, b.y, b.z]);
+    const fadeLength = 0.16;
+
+    function getFade(t) {
+      const start = THREE.MathUtils.smoothstep(t, 0, fadeLength);
+
+      const end = 1 - THREE.MathUtils.smoothstep(t, 1 - fadeLength, 1);
+
+      return start * end;
+    }
+
+    // ADD LINE SEGMENT
+
+    function addLine(layer, a, b, tA, tB) {
+      layer.points.push([a.x, a.y, a.z], [b.x, b.y, b.z]);
+
+      layer.fades.push(getFade(tA), getFade(tB));
     }
 
     // ORIGINAL RIBS AND CONNECTIONS
 
     ribs.forEach((rib, i) => {
+      const lastIndex = rib.points.length - 1;
+
       rib.points.forEach((point, j) => {
         const nextPoint = rib.points[j + 1];
         const nextRib = ribs[i + 1];
+
+        const t = j / lastIndex;
+
+        const nextT = Math.min(j + 1, lastIndex) / lastIndex;
 
         // Longitudinal lines
 
         if (nextPoint) {
           if (i % 5 === 0) {
-            addLine(accentLines, point, nextPoint);
+            addLine(accentLines, point, nextPoint, t, nextT);
           } else if (i % 3 === 0) {
-            addLine(blueLines, point, nextPoint);
+            addLine(blueLines, point, nextPoint, t, nextT);
           } else {
-            addLine(primaryLines, point, nextPoint);
+            addLine(primaryLines, point, nextPoint, t, nextT);
           }
         }
 
         // Transverse lines
 
         if (nextRib && j % 5 === 0) {
-          addLine(blueLines, point, nextRib.points[j]);
+          addLine(blueLines, point, nextRib.points[j], t, t);
         }
 
         // Diagonal connections
 
         if (nextRib && j % 8 === 0 && nextRib.points[j + 4]) {
-          addLine(diagonalLines, point, nextRib.points[j + 4]);
+          addLine(
+            diagonalLines,
+            point,
+            nextRib.points[j + 4],
+            t,
+            (j + 4) / lastIndex,
+          );
         }
 
-        // Small nodes on geometry
+        // Small geometry nodes
 
-        if (j % 5 === 0) {
+        if (j % 5 === 0 && getFade(t) > 0.2) {
           geometryParticles.push(point.x, point.y, point.z);
         }
 
         // Selected glowing nodes
 
-        if (j % 15 === 0 && i % 3 === 0) {
+        if (j % 15 === 0 && i % 3 === 0 && getFade(t) > 0.45) {
           highlightParticles.push(point.x, point.y, point.z);
         }
       });
@@ -203,6 +287,50 @@ function PavilionGalaxyInitial({ ribs }) {
       }
     }
 
+    // PARTICLES AT LINE ENDS
+
+    ribs.forEach((rib, i) => {
+      if (i % 2 !== 0) return;
+
+      const first = rib.points[0];
+      const second = rib.points[1];
+
+      const last = rib.points[rib.points.length - 1];
+
+      const beforeLast = rib.points[rib.points.length - 2];
+
+      const endpoints = [
+        {
+          point: first,
+
+          direction: first.clone().sub(second).normalize(),
+        },
+        {
+          point: last,
+
+          direction: last.clone().sub(beforeLast).normalize(),
+        },
+      ];
+
+      endpoints.forEach(({ point, direction }) => {
+        for (let j = 0; j < 8; j++) {
+          const distance = random() * 1.8;
+
+          const particle = point.clone().addScaledVector(direction, distance);
+
+          particle.add(
+            new THREE.Vector3(
+              (random() - 0.5) * 0.65,
+              (random() - 0.5) * 0.65,
+              (random() - 0.5) * 0.65,
+            ),
+          );
+
+          endDust.push(particle.x, particle.y, particle.z);
+        }
+      });
+    });
+
     return {
       primaryLines,
       accentLines,
@@ -216,30 +344,32 @@ function PavilionGalaxyInitial({ ribs }) {
       goldDust: new Float32Array(goldDust),
 
       blueDust: new Float32Array(blueDust),
+
+      endDust: new Float32Array(endDust),
     };
   }, [ribs]);
 
   return (
     <group>
-      {/* GLOW HALO ON SELECTED CURVES */}
+      {/* GLOW HALO */}
 
-      <LineLayer points={data.accentLines} color="#52351A" width={3.5} />
+      <LineLayer layer={data.accentLines} color="#52351A" width={3.5} />
 
-      {/* MAIN GOLDEN LINES */}
+      {/* GOLDEN LINES */}
 
-      <LineLayer points={data.primaryLines} color="#FFC875" width={1.1} />
+      <LineLayer layer={data.primaryLines} color="#FFC875" width={1.1} />
 
-      {/* THICKER SELECTED LINES */}
+      {/* THICKER ACCENT LINES */}
 
-      <LineLayer points={data.accentLines} color="#FFE0A0" width={1.65} />
+      <LineLayer layer={data.accentLines} color="#FFE0A0" width={1.65} />
 
       {/* BLUE SECONDARY LINES */}
 
-      <LineLayer points={data.blueLines} color="#547CB8" width={0.65} />
+      <LineLayer layer={data.blueLines} color="#547CB8" width={0.65} />
 
-      {/* THIN DIAGONAL CONNECTIONS */}
+      {/* DIAGONAL CONNECTIONS */}
 
-      <LineLayer points={data.diagonalLines} color="#B48A50" width={0.6} />
+      <LineLayer layer={data.diagonalLines} color="#B48A50" width={0.6} />
 
       {/* SMALL GEOMETRY NODES */}
 
@@ -259,7 +389,7 @@ function PavilionGalaxyInitial({ ribs }) {
         texture={glowTexture}
       />
 
-      {/* GOLDEN BACKGROUND PARTICLES */}
+      {/* GOLDEN BACKGROUND */}
 
       <ParticleLayer
         positions={data.goldDust}
@@ -268,12 +398,21 @@ function PavilionGalaxyInitial({ ribs }) {
         texture={glowTexture}
       />
 
-      {/* BLUE BACKGROUND PARTICLES */}
+      {/* BLUE BACKGROUND */}
 
       <ParticleLayer
         positions={data.blueDust}
         color="#547CB8"
         size={0.065}
+        texture={glowTexture}
+      />
+
+      {/* DISSOLVING LINE ENDS */}
+
+      <ParticleLayer
+        positions={data.endDust}
+        color="#DDB36F"
+        size={0.085}
         texture={glowTexture}
       />
     </group>

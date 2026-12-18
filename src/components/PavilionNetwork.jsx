@@ -62,6 +62,50 @@ export function createNetworkData(nodeTargets, nodeSizes) {
   const backgroundHeight = 7;
   const backgroundDepth = 5;
 
+  // Minimum spacing to avoid dense clusters & empty gaps
+  const minNodeSpacing = 1.45;
+  const placedMainTargets = [];
+
+  function sampleSpreadTarget() {
+    let bestCandidate = null;
+    let bestMinDist = -1;
+
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const angle = random() * Math.PI * 2;
+      const radius = Math.sqrt(random());
+
+      const candidate = toWorld(
+        Math.cos(angle) * radius * networkWidth,
+        Math.sin(angle) * radius * networkHeight,
+        (random() - 0.5) * networkDepth,
+      );
+
+      let minDist = Infinity;
+      for (let j = 0; j < placedMainTargets.length; j++) {
+        const d = candidate.distanceTo(placedMainTargets[j]);
+        if (d < minDist) minDist = d;
+      }
+
+      if (minDist >= minNodeSpacing) {
+        return candidate;
+      }
+
+      if (minDist > bestMinDist) {
+        bestMinDist = minDist;
+        bestCandidate = candidate;
+      }
+    }
+
+    return (
+      bestCandidate ??
+      toWorld(
+        (random() - 0.5) * networkWidth * 1.6,
+        (random() - 0.5) * networkHeight * 1.6,
+        (random() - 0.5) * networkDepth,
+      )
+    );
+  }
+
   // Network nodes and background particles
 
   for (let i = 0; i < nodeSizes.length; i++) {
@@ -70,24 +114,14 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     let target;
 
     if (isMainNode) {
-      const angle = random() * Math.PI * 2;
-      const radius = Math.sqrt(random());
-
-      target = toWorld(
-        Math.cos(angle) * radius * networkWidth,
-
-        Math.sin(angle) * radius * networkHeight,
-
-        (random() - 0.5) * networkDepth,
-      );
+      target = sampleSpreadTarget();
+      placedMainTargets.push(target);
     } else {
       const spread = random() > 0.75 ? 1.5 : 0.65;
 
       target = toWorld(
         gaussian() * backgroundWidth * spread,
-
         gaussian() * backgroundHeight * spread,
-
         (random() - 0.5) * backgroundDepth,
       );
     }
@@ -97,13 +131,11 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     if (isMainNode) {
       nodes.push({
         id: i,
-
         source: new THREE.Vector3(
           nodeTargets[i * 3],
           nodeTargets[i * 3 + 1],
           nodeTargets[i * 3 + 2],
         ),
-
         target,
       });
     }
@@ -114,17 +146,32 @@ export function createNetworkData(nodeTargets, nodeSizes) {
   const selectedNodes = nodes.filter((_, i) => i % 2 === 0).slice(0, 90);
 
   const connections = new Set();
+  const degree = new Map();
+  const maxDegree = 5;
+
+  function getDegree(id) {
+    return degree.get(id) ?? 0;
+  }
 
   // CREATE CONNECTION
 
-  function connect(a, b, strength = 1) {
-    if (!a || !b || a.id === b.id) return;
+  function connect(a, b, strength = 1, enforceDegree = true) {
+    if (!a || !b || a.id === b.id) return false;
 
     const key = [a.id, b.id].sort((x, y) => x - y).join("-");
 
-    if (connections.has(key)) return;
+    if (connections.has(key)) return false;
+
+    if (
+      enforceDegree &&
+      (getDegree(a.id) >= maxDegree || getDegree(b.id) >= maxDegree)
+    ) {
+      return false;
+    }
 
     connections.add(key);
+    degree.set(a.id, getDegree(a.id) + 1);
+    degree.set(b.id, getDegree(b.id) + 1);
 
     linePositions.push(...a.source.toArray(), ...b.source.toArray());
 
@@ -137,19 +184,19 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     particleTargets.push(...b.target.toArray());
 
     particlePhases.push(random());
+
+    return true;
   }
 
-  // MINIMUM SPANNING TREE
+  // MINIMUM SPANNING TREE (keeps graph connected without enforcing maxDegree)
 
   if (selectedNodes.length > 0) {
     const connected = [selectedNodes[0]];
-
     const remaining = selectedNodes.slice(1);
 
     while (remaining.length > 0) {
       let closestA = null;
       let closestB = null;
-
       let shortestDistance = Infinity;
       let closestIndex = -1;
 
@@ -159,68 +206,56 @@ export function createNetworkData(nodeTargets, nodeSizes) {
 
           if (distance < shortestDistance) {
             shortestDistance = distance;
-
             closestA = a;
             closestB = b;
-
             closestIndex = index;
           }
         });
       });
 
-      connect(closestA, closestB, 1);
+      connect(closestA, closestB, 1, false);
 
       connected.push(closestB);
-
       remaining.splice(closestIndex, 1);
     }
   }
 
-  // SHORT, MEDIUM AND LONG CONNECTIONS
+  // SHORT, MEDIUM AND LONG CONNECTIONS (balanced degrees)
 
   selectedNodes.forEach((a, i) => {
     const neighbors = selectedNodes
       .filter((b) => b.id !== a.id)
-
       .map((b) => ({
         node: b,
-
         distance: a.target.distanceTo(b.target),
       }))
-
-      .sort((a, b) => a.distance - b.distance);
+      .sort((x, y) => x.distance - y.distance);
 
     // Short connections
-
-    neighbors.slice(0, 2).forEach(({ node }) => {
-      connect(a, node, 0.9);
-    });
+    let addedShort = 0;
+    for (const { node } of neighbors) {
+      if (addedShort >= 2) break;
+      if (connect(a, node, 0.9, true)) addedShort++;
+    }
 
     // Medium connections
-
     if (i % 2 === 0) {
-      const mediumNeighbors = neighbors.slice(3, 8);
-
+      const mediumNeighbors = neighbors.slice(3, 10);
       if (mediumNeighbors.length > 0) {
         const medium =
           mediumNeighbors[Math.floor(random() * mediumNeighbors.length)];
-
-        connect(a, medium.node, 0.8);
+        connect(a, medium.node, 0.8, true);
       }
     }
 
-    // Long connections
-
-    if (i % 5 === 0) {
+    // Long connections across sparser regions
+    if (i % 4 === 0) {
       const longNeighbors = neighbors
-        .slice(9, 20)
-
-        .filter((neighbor) => neighbor.distance < 12);
-
+        .slice(10, 28)
+        .filter((neighbor) => neighbor.distance < 14);
       if (longNeighbors.length > 0) {
         const long = longNeighbors[Math.floor(random() * longNeighbors.length)];
-
-        connect(a, long.node, 0.55);
+        connect(a, long.node, 0.55, true);
       }
     }
   });
@@ -230,9 +265,7 @@ export function createNetworkData(nodeTargets, nodeSizes) {
   selectedNodes.forEach((node, i) => {
     if (i % 2 === 0) {
       spherePositions.push(...node.source.toArray());
-
       sphereTargets.push(...node.target.toArray());
-
       sphereSizes.push(0.08 + random() * 0.14);
     }
   });
@@ -244,16 +277,12 @@ export function createNetworkData(nodeTargets, nodeSizes) {
 
     const position = toWorld(
       gaussian() * 15,
-
       gaussian() * 8,
-
       foreground ? 3 + random() * 6 : -3 - random() * 8,
     );
 
     bokehPositions.push(...position.toArray());
-
     bokehSizes.push(foreground ? 8 + random() * 24 : 2 + random() * 8);
-
     bokehPhases.push(random() * Math.PI * 2);
   }
 
@@ -265,21 +294,15 @@ export function createNetworkData(nodeTargets, nodeSizes) {
     lineStrengths: new Float32Array(lineStrengths),
 
     particlePositions: new Float32Array(particlePositions),
-
     particleTargets: new Float32Array(particleTargets),
-
     particlePhases: new Float32Array(particlePhases),
 
     spherePositions: new Float32Array(spherePositions),
-
     sphereTargets: new Float32Array(sphereTargets),
-
     sphereSizes: new Float32Array(sphereSizes),
 
     bokehPositions: new Float32Array(bokehPositions),
-
     bokehSizes: new Float32Array(bokehSizes),
-
     bokehPhases: new Float32Array(bokehPhases),
   };
 }
@@ -528,8 +551,22 @@ function PavilionNetwork({ data, progress }) {
 
   const uniforms = useMemo(
     () => ({
-      uProgress: { value: 0 },
-      uTime: { value: 0 },
+      line: {
+        uProgress: { value: 0 },
+        uTime: { value: 0 },
+      },
+      particle: {
+        uProgress: { value: 0 },
+        uTime: { value: 0 },
+      },
+      bokeh: {
+        uProgress: { value: 0 },
+        uTime: { value: 0 },
+      },
+      background: {
+        uProgress: { value: 0 },
+        uTime: { value: 0 },
+      },
     }),
     [],
   );
@@ -547,34 +584,32 @@ function PavilionNetwork({ data, progress }) {
   );
 
   const cameraEnd = useMemo(() => {
-    return cameraStart.clone().lerp(cameraTarget, 0.28);
+    return cameraStart.clone().lerp(cameraTarget, 0.0001);
   }, [cameraStart, cameraTarget]);
 
   // UPDATE ANIMATION
 
   useFrame(({ clock }) => {
-    const p = progress.current;
+    const p = THREE.MathUtils.clamp(progress.current ?? 0, 0, 1);
+    const t = clock.elapsedTime;
 
-    const materials = [
-      lineMaterial.current,
-      particleMaterial.current,
-      bokehMaterial.current,
-      backgroundMaterial.current,
+    const entries = [
+      [lineMaterial.current, uniforms.line],
+      [particleMaterial.current, uniforms.particle],
+      [bokehMaterial.current, uniforms.bokeh],
+      [backgroundMaterial.current, uniforms.background],
     ];
 
-    materials.forEach((material) => {
+    entries.forEach(([material, u]) => {
       if (!material) return;
-
       material.uniforms.uProgress.value = p;
-
-      material.uniforms.uTime.value = clock.elapsedTime;
+      material.uniforms.uTime.value = t;
     });
 
     // Camera moves into network
 
     if (p > 0) {
       const zoom = THREE.MathUtils.smoothstep(p, 0.65, 1);
-
       camera.position.lerpVectors(cameraStart, cameraEnd, zoom);
     }
 
@@ -598,13 +633,11 @@ function PavilionNetwork({ data, progress }) {
             data.sphereTargets[index],
             p,
           ),
-
           THREE.MathUtils.lerp(
             data.spherePositions[index + 1],
             data.sphereTargets[index + 1],
             p,
           ),
-
           THREE.MathUtils.lerp(
             data.spherePositions[index + 2],
             data.sphereTargets[index + 2],
@@ -613,9 +646,7 @@ function PavilionNetwork({ data, progress }) {
         );
 
         dummy.scale.setScalar(data.sphereSizes[i] * sphereProgress);
-
         dummy.updateMatrix();
-
         spheresRef.current.setMatrixAt(i, dummy.matrix);
       }
 
@@ -632,7 +663,7 @@ function PavilionNetwork({ data, progress }) {
 
         <shaderMaterial
           ref={backgroundMaterial}
-          uniforms={uniforms}
+          uniforms={uniforms.background}
           vertexShader={backgroundVertexShader}
           fragmentShader={backgroundFragmentShader}
           transparent
@@ -650,12 +681,10 @@ function PavilionNetwork({ data, progress }) {
             attach="attributes-position"
             args={[data.linePositions, 3]}
           />
-
           <bufferAttribute
             attach="attributes-aTarget"
             args={[data.lineTargets, 3]}
           />
-
           <bufferAttribute
             attach="attributes-aStrength"
             args={[data.lineStrengths, 1]}
@@ -664,7 +693,7 @@ function PavilionNetwork({ data, progress }) {
 
         <shaderMaterial
           ref={lineMaterial}
-          uniforms={uniforms}
+          uniforms={uniforms.line}
           vertexShader={lineVertexShader}
           fragmentShader={lineFragmentShader}
           transparent
@@ -706,12 +735,10 @@ function PavilionNetwork({ data, progress }) {
             attach="attributes-position"
             args={[data.bokehPositions, 3]}
           />
-
           <bufferAttribute
             attach="attributes-aSize"
             args={[data.bokehSizes, 1]}
           />
-
           <bufferAttribute
             attach="attributes-aPhase"
             args={[data.bokehPhases, 1]}
@@ -720,7 +747,7 @@ function PavilionNetwork({ data, progress }) {
 
         <shaderMaterial
           ref={bokehMaterial}
-          uniforms={uniforms}
+          uniforms={uniforms.bokeh}
           vertexShader={bokehVertexShader}
           fragmentShader={bokehFragmentShader}
           transparent
@@ -738,12 +765,10 @@ function PavilionNetwork({ data, progress }) {
             attach="attributes-position"
             args={[data.particlePositions, 3]}
           />
-
           <bufferAttribute
             attach="attributes-aTarget"
             args={[data.particleTargets, 3]}
           />
-
           <bufferAttribute
             attach="attributes-aPhase"
             args={[data.particlePhases, 1]}
@@ -752,7 +777,7 @@ function PavilionNetwork({ data, progress }) {
 
         <shaderMaterial
           ref={particleMaterial}
-          uniforms={uniforms}
+          uniforms={uniforms.particle}
           vertexShader={particleVertexShader}
           fragmentShader={particleFragmentShader}
           transparent

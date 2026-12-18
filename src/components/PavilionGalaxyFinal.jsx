@@ -79,45 +79,94 @@ const nodeFragmentShader = `
   }
 `;
 
-// GALAXY LINE VERTEX SHADER
+// GALAXY LINE SHADERS
+// Each segment is a narrow screen-space ribbon, so the width is controllable.
 
 const lineVertexShader = `
   uniform float uMorph;
+  uniform vec2 uResolution;
+  uniform float uPixelRatio;
 
   attribute vec3 aTarget;
+  attribute vec3 aOther;
+  attribute vec3 aOtherTarget;
   attribute vec3 aColor;
+  attribute vec2 aCorner;
+  attribute float aFade;
+  attribute float aWidth;
 
   varying vec3 vColor;
+  varying float vFade;
+  varying float vSide;
 
   void main() {
     vec3 p = mix(position, aTarget, uMorph);
+    vec3 other = mix(aOther, aOtherTarget, uMorph);
 
-    p.y += sin(uMorph * 3.14159) * 1.5;
+    float lift = sin(uMorph * 3.14159) * 1.5;
+    p.y += lift;
+    other.y += lift;
+
+    vec4 clip = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    vec4 otherClip =
+      projectionMatrix * modelViewMatrix * vec4(other, 1.0);
+
+    vec2 screen = clip.xy / max(clip.w, 0.001);
+    vec2 otherScreen = otherClip.xy / max(otherClip.w, 0.001);
+    vec2 direction = (otherScreen - screen) * uResolution;
+    direction *= aCorner.y;
+
+    vec2 normal = vec2(-direction.y, direction.x) /
+      max(length(direction), 0.0001);
+
+    float width = aWidth * mix(0.25, 1.0, sqrt(aFade));
+    vec2 offset = normal * aCorner.x * width * uPixelRatio
+      * 2.0 / uResolution;
+
+    clip.xy += offset * clip.w;
+    gl_Position = clip;
 
     vColor = aColor;
-
-    gl_Position =
-      projectionMatrix *
-      modelViewMatrix *
-      vec4(p, 1.0);
+    vFade = aFade;
+    vSide = aCorner.x;
   }
 `;
-
-// GALAXY LINE FRAGMENT SHADER
 
 const lineFragmentShader = `
   uniform float uOpacity;
   uniform float uNetwork;
 
   varying vec3 vColor;
+  varying float vFade;
+  varying float vSide;
 
   void main() {
-    float alpha =
-      0.22 * uOpacity * (1.0 - uNetwork);
+    float d = abs(vSide);
 
-    gl_FragColor = vec4(vColor, alpha);
+    // Bright, fine core surrounded by a soft halo.
+    float core = 1.0 - smoothstep(0.08, 0.34, d);
+    float halo = exp(-d * d * 5.0)
+      * (1.0 - smoothstep(0.75, 1.0, d));
+
+    float alpha = (core * 0.48 + halo * 0.14)
+      * vFade * uOpacity * (1.0 - uNetwork);
+
+    vec3 color = mix(vColor, vec3(1.0, 0.94, 0.8), core * 0.18);
+
+    gl_FragColor = vec4(color, alpha);
   }
 `;
+
+// Smoothly taper both ends of a continuous curve.
+// Smaller value = shorter fade near the ends.
+const END_FADE = 0.14;
+
+function endFade(t) {
+  return (
+    THREE.MathUtils.smoothstep(t, 0, END_FADE) *
+    (1 - THREE.MathUtils.smoothstep(t, 1 - END_FADE, 1))
+  );
+}
 
 function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
   const elapsed = useRef(0);
@@ -133,6 +182,8 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
       uMorph: { value: 0 },
       uOpacity: { value: 0 },
       uNetwork: { value: 0 },
+      uResolution: { value: new THREE.Vector2(1, 1) },
+      uPixelRatio: { value: 1 },
     }),
     [],
   );
@@ -149,6 +200,11 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
     const linePositions = [];
     const lineTargets = [];
     const lineColors = [];
+    const lineOthers = [];
+    const lineOtherTargets = [];
+    const lineCorners = [];
+    const lineFades = [];
+    const lineWidths = [];
 
     const random = THREE.MathUtils.seededRandom;
 
@@ -204,19 +260,39 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
       nodePhases.push(random() * Math.PI * 2);
     }
 
-    function addLine(a, b, targetA, targetB, color) {
-      linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    function addLine(
+      a,
+      b,
+      targetA,
+      targetB,
+      color,
+      fadeA = 1,
+      fadeB = 1,
+      width = 2.3,
+    ) {
+      function vertex(atEnd, side) {
+        const p = atEnd ? b : a;
+        const target = atEnd ? targetB : targetA;
+        const other = atEnd ? a : b;
+        const otherTarget = atEnd ? targetA : targetB;
 
-      lineTargets.push(
-        targetA.x,
-        targetA.y,
-        targetA.z,
-        targetB.x,
-        targetB.y,
-        targetB.z,
-      );
+        linePositions.push(p.x, p.y, p.z);
+        lineTargets.push(target.x, target.y, target.z);
+        lineOthers.push(other.x, other.y, other.z);
+        lineOtherTargets.push(otherTarget.x, otherTarget.y, otherTarget.z);
+        lineColors.push(...color);
+        lineCorners.push(side, atEnd ? -1 : 1);
+        lineFades.push(atEnd ? fadeB : fadeA);
+        lineWidths.push(width);
+      }
 
-      lineColors.push(...color, ...color);
+      // Two triangles form one ribbon segment.
+      vertex(false, -1);
+      vertex(false, 1);
+      vertex(true, -1);
+      vertex(true, -1);
+      vertex(false, 1);
+      vertex(true, 1);
     }
 
     // NODES BASED ON ORIGINAL PAVILION
@@ -257,6 +333,9 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
             target,
             galaxyPoint(nextU, v),
             color,
+            endFade(u),
+            endFade(nextU),
+            i % 8 === 0 ? 3.2 : 2.2,
           );
         }
 
@@ -271,6 +350,9 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
             target,
             galaxyPoint(u, nextV),
             blue,
+            endFade(u),
+            endFade(u),
+            1.6,
           );
         }
       });
@@ -336,6 +418,9 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
           orbit(j / 100),
           orbit((j + 1) / 100),
           i % 2 === 0 ? gold : blue,
+          endFade(j / 100),
+          endFade((j + 1) / 100),
+          i % 2 === 0 ? 2.8 : 1.8,
         );
       }
     }
@@ -350,6 +435,11 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
       linePositions: new Float32Array(linePositions),
       lineTargets: new Float32Array(lineTargets),
       lineColors: new Float32Array(lineColors),
+      lineOthers: new Float32Array(lineOthers),
+      lineOtherTargets: new Float32Array(lineOtherTargets),
+      lineCorners: new Float32Array(lineCorners),
+      lineFades: new Float32Array(lineFades),
+      lineWidths: new Float32Array(lineWidths),
     };
   }, [ribs]);
 
@@ -361,7 +451,7 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
 
   // UPDATE ANIMATION UNIFORMS
 
-  useFrame((_, delta) => {
+  useFrame(({ gl }, delta) => {
     elapsed.current += delta;
 
     const time = elapsed.current;
@@ -372,6 +462,13 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
     const network = networkProgress.current;
 
     const materials = [nodeMaterialRef.current, lineMaterialRef.current];
+
+    if (lineMaterialRef.current) {
+      gl.getDrawingBufferSize(
+        lineMaterialRef.current.uniforms.uResolution.value,
+      );
+      lineMaterialRef.current.uniforms.uPixelRatio.value = gl.getPixelRatio();
+    }
 
     materials.forEach((material) => {
       if (!material) return;
@@ -390,7 +487,7 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
     <group>
       {/* STAGE 2 - GALAXY CURVES */}
 
-      <lineSegments frustumCulled={false}>
+      <mesh frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
@@ -406,6 +503,26 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
             attach="attributes-aColor"
             args={[data.lineColors, 3]}
           />
+          <bufferAttribute
+            attach="attributes-aOther"
+            args={[data.lineOthers, 3]}
+          />
+          <bufferAttribute
+            attach="attributes-aOtherTarget"
+            args={[data.lineOtherTargets, 3]}
+          />
+          <bufferAttribute
+            attach="attributes-aCorner"
+            args={[data.lineCorners, 2]}
+          />
+          <bufferAttribute
+            attach="attributes-aFade"
+            args={[data.lineFades, 1]}
+          />
+          <bufferAttribute
+            attach="attributes-aWidth"
+            args={[data.lineWidths, 1]}
+          />
         </bufferGeometry>
 
         <shaderMaterial
@@ -413,12 +530,14 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
           uniforms={uniforms}
           vertexShader={lineVertexShader}
           fragmentShader={lineFragmentShader}
+          side={THREE.DoubleSide}
+          forceSinglePass
           transparent
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
         />
-      </lineSegments>
+      </mesh>
 
       {/* GLOWING NODES - SHARED BETWEEN STAGES */}
 
