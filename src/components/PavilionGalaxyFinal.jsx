@@ -4,13 +4,18 @@ import { useFrame } from "@react-three/fiber";
 
 import preset from "../presets/pavilion-view.json";
 
-// Node vertex shader
+import PavilionNetwork, { createNetworkData } from "./PavilionNetwork";
+
+// NODE VERTEX SHADER
 
 const nodeVertexShader = `
   uniform float uTime;
   uniform float uMorph;
+  uniform float uOpacity;
+  uniform float uNetwork;
 
   attribute vec3 aTarget;
+  attribute vec3 aNetworkTarget;
   attribute vec3 aColor;
   attribute float aSize;
   attribute float aPhase;
@@ -20,6 +25,8 @@ const nodeVertexShader = `
 
   void main() {
     vec3 p = mix(position, aTarget, uMorph);
+
+    p = mix(p, aNetworkTarget, uNetwork);
 
     p.y += sin(uMorph * 3.14159) * 1.5;
 
@@ -40,9 +47,11 @@ const nodeVertexShader = `
   }
 `;
 
-// Node fragment shader
+// NODE FRAGMENT SHADER
 
 const nodeFragmentShader = `
+  uniform float uOpacity;
+
   varying vec3 vColor;
   varying float vTwinkle;
 
@@ -63,11 +72,14 @@ const nodeFragmentShader = `
 
     if (d > 0.5) discard;
 
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(
+      color,
+      alpha * uOpacity
+    );
   }
 `;
 
-// Line vertex shader
+// GALAXY LINE VERTEX SHADER
 
 const lineVertexShader = `
   uniform float uMorph;
@@ -91,26 +103,41 @@ const lineVertexShader = `
   }
 `;
 
-// Line fragment shader
+// GALAXY LINE FRAGMENT SHADER
 
 const lineFragmentShader = `
+  uniform float uOpacity;
+  uniform float uNetwork;
+
   varying vec3 vColor;
 
   void main() {
-    gl_FragColor = vec4(vColor, 0.22);
+    float alpha =
+      0.22 * uOpacity * (1.0 - uNetwork);
+
+    gl_FragColor = vec4(vColor, alpha);
   }
 `;
 
-function PavilionGalaxy({ ribs }) {
+function PavilionGalaxyFinal({ ribs, animation, networkProgress }) {
   const elapsed = useRef(0);
+
+  const nodeMaterialRef = useRef();
+  const lineMaterialRef = useRef();
+
+  // Shared uniforms
 
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uMorph: { value: 0 },
+      uOpacity: { value: 0 },
+      uNetwork: { value: 0 },
     }),
     [],
   );
+
+  // GENERATE GALAXY DATA
 
   const data = useMemo(() => {
     const nodePositions = [];
@@ -145,7 +172,7 @@ function PavilionGalaxy({ ribs }) {
         .add(center);
     }
 
-    // New galaxy composition
+    // Galaxy composition
 
     function galaxyPoint(u, v) {
       const angle = u * Math.PI * 2 * 0.96 + v * 0.6;
@@ -192,7 +219,7 @@ function PavilionGalaxy({ ribs }) {
       lineColors.push(...color, ...color);
     }
 
-    // Nodes based on original pavilion
+    // NODES BASED ON ORIGINAL PAVILION
 
     ribs.forEach((rib, i) => {
       const v = (i / (ribs.length - 1)) * 2 - 1;
@@ -219,7 +246,7 @@ function PavilionGalaxy({ ribs }) {
           );
         }
 
-        // Only a few longitudinal curves
+        // Longitudinal curves
 
         if (i % 4 === 0 && rib.points[j + 1]) {
           const nextU = (j + 1) / (rib.points.length - 1);
@@ -233,7 +260,7 @@ function PavilionGalaxy({ ribs }) {
           );
         }
 
-        // Sparse cross connections
+        // Cross connections
 
         if (j % 12 === 0 && ribs[i + 1]) {
           const nextV = ((i + 1) / (ribs.length - 1)) * 2 - 1;
@@ -249,7 +276,7 @@ function PavilionGalaxy({ ribs }) {
       });
     });
 
-    // Floating galaxy particles
+    // FLOATING GALAXY PARTICLES
 
     for (let i = 0; i < 1400; i++) {
       const row = Math.floor(random() * ribs.length);
@@ -280,11 +307,12 @@ function PavilionGalaxy({ ribs }) {
         source,
         target,
         random() > 0.5 ? gold : blue,
+
         random() > 0.96 ? 8 + random() * 14 : 1 + random() * 2,
       );
     }
 
-    // Decorative orbital curves
+    // DECORATIVE ORBITAL CURVES
 
     for (let i = 0; i < 5; i++) {
       const rib = ribs[Math.floor(random() * ribs.length)];
@@ -325,21 +353,42 @@ function PavilionGalaxy({ ribs }) {
     };
   }, [ribs]);
 
-  // Morph animation and twinkling
+  // GENERATE STAGE 3 NETWORK
+
+  const networkData = useMemo(() => {
+    return createNetworkData(data.nodeTargets, data.nodeSizes);
+  }, [data]);
+
+  // UPDATE ANIMATION UNIFORMS
 
   useFrame((_, delta) => {
     elapsed.current += delta;
 
-    uniforms.uTime.value = elapsed.current;
+    const time = elapsed.current;
 
-    const progress = Math.min(elapsed.current / 6, 1);
+    const morph = animation.current.morph;
+    const opacity = animation.current.opacity;
 
-    uniforms.uMorph.value = THREE.MathUtils.smoothstep(progress, 0, 1);
-  });
+    const network = networkProgress.current;
+
+    const materials = [nodeMaterialRef.current, lineMaterialRef.current];
+
+    materials.forEach((material) => {
+      if (!material) return;
+
+      material.uniforms.uTime.value = time;
+
+      material.uniforms.uMorph.value = morph;
+
+      material.uniforms.uOpacity.value = opacity;
+
+      material.uniforms.uNetwork.value = network;
+    });
+  }, -1);
 
   return (
     <group>
-      {/* Galaxy connections */}
+      {/* STAGE 2 - GALAXY CURVES */}
 
       <lineSegments frustumCulled={false}>
         <bufferGeometry>
@@ -360,6 +409,7 @@ function PavilionGalaxy({ ribs }) {
         </bufferGeometry>
 
         <shaderMaterial
+          ref={lineMaterialRef}
           uniforms={uniforms}
           vertexShader={lineVertexShader}
           fragmentShader={lineFragmentShader}
@@ -370,7 +420,7 @@ function PavilionGalaxy({ ribs }) {
         />
       </lineSegments>
 
-      {/* Glowing nodes */}
+      {/* GLOWING NODES - SHARED BETWEEN STAGES */}
 
       <points frustumCulled={false} renderOrder={2}>
         <bufferGeometry>
@@ -382,6 +432,11 @@ function PavilionGalaxy({ ribs }) {
           <bufferAttribute
             attach="attributes-aTarget"
             args={[data.nodeTargets, 3]}
+          />
+
+          <bufferAttribute
+            attach="attributes-aNetworkTarget"
+            args={[networkData.targets, 3]}
           />
 
           <bufferAttribute
@@ -401,6 +456,7 @@ function PavilionGalaxy({ ribs }) {
         </bufferGeometry>
 
         <shaderMaterial
+          ref={nodeMaterialRef}
           uniforms={uniforms}
           vertexShader={nodeVertexShader}
           fragmentShader={nodeFragmentShader}
@@ -410,8 +466,12 @@ function PavilionGalaxy({ ribs }) {
           toneMapped={false}
         />
       </points>
+
+      {/* STAGE 3 - DATA NETWORK */}
+
+      <PavilionNetwork data={networkData} progress={networkProgress} />
     </group>
   );
 }
 
-export default PavilionGalaxy;
+export default PavilionGalaxyFinal;

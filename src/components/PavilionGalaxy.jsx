@@ -14,24 +14,28 @@ function PavilionGalaxy({ ribs }) {
     opacity: 0,
   });
 
+  const networkProgress = useRef(0);
+
   useFrame((_, delta) => {
     elapsed.current += delta;
 
     const time = elapsed.current;
 
-    // Hide the initial galaxy gradually
+    // Stage 1: Initial galaxy
 
     const fade = THREE.MathUtils.smoothstep(time, 1.5, 4);
 
     const initialOpacity = 1 - fade;
 
-    // Show the new galaxy gradually
+    // Stage 2: Final galaxy
 
     animation.current.opacity = fade;
 
-    // Transform into the new galaxy
-
     animation.current.morph = THREE.MathUtils.smoothstep(time, 2, 8);
+
+    // Stage 3: Data network
+
+    networkProgress.current = THREE.MathUtils.smoothstep(time, 8, 11);
 
     // Update initial galaxy materials
 
@@ -46,19 +50,23 @@ function PavilionGalaxy({ ribs }) {
         }
       });
     }
-  });
+  }, -2);
 
   return (
     <group>
-      {/* Original galaxy */}
+      {/* Stage 1 - Original galaxy */}
 
       <group ref={initialGroup}>
         <PavilionGalaxyInitial ribs={ribs} />
       </group>
 
-      {/* Final galaxy */}
+      {/* Stages 2 and 3 */}
 
-      <PavilionGalaxyFinal ribs={ribs} animation={animation} />
+      <PavilionGalaxyFinal
+        ribs={ribs}
+        animation={animation}
+        networkProgress={networkProgress}
+      />
     </group>
   );
 }
