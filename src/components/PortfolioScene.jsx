@@ -19,8 +19,6 @@ function PortfolioPavilion({ galaxy }) {
   // Generate pavilion geometry
 
   const ribs = useMemo(() => {
-    // Original curve
-
     const points = [p0, p1, p2, p3, p4].map(
       (p) => new THREE.Vector3(p.x, p.y, p.z),
     );
@@ -61,7 +59,6 @@ function PortfolioPavilion({ galaxy }) {
       return {
         id: i,
         points: ribPoints,
-
         geometryArgs: [
           shape,
           {
