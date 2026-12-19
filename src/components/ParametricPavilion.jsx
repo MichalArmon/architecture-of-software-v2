@@ -7,6 +7,9 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import PavilionRibs from "./PavilionRibs";
 import PavilionSurface from "./PavilionSurface";
 
+// ייבוא הנתונים השמורים של הביתן
+import preset from "../presets/pavilion-view.json" with { type: "json" };
+
 function ParametricPavilion() {
   const [selectedPoint, setSelectedPoint] = useState(null);
 
@@ -15,26 +18,57 @@ function ParametricPavilion() {
 
   // Pavilion parameters
 
+  // הערכים ההתחלתיים מגיעים מה-JSON
+
   const { ribCount, spacing, twist, solidRibs, ribWidth, ribDepth, ribColor } =
     useControls("Pavilion", {
-      ribCount: { value: 20, min: 2, max: 60, step: 1 },
-      spacing: { value: 0.3, min: 0.1, max: 1, step: 0.05 },
-      twist: { value: 80, min: 0, max: 180, step: 1 },
+      ribCount: {
+        value: preset.pavilion.ribCount,
+        min: 2,
+        max: 60,
+        step: 1,
+      },
 
-      solidRibs: true,
+      spacing: {
+        value: preset.pavilion.spacing,
+        min: 0.1,
+        max: 1,
+        step: 0.05,
+      },
 
-      ribWidth: { value: 0.1, min: 0.01, max: 0.5, step: 0.01 },
-      ribDepth: { value: 0.2, min: 0.01, max: 0.8, step: 0.01 },
-      ribColor: "#b8b8b8",
+      twist: {
+        value: preset.pavilion.twist,
+        min: 0,
+        max: 180,
+        step: 1,
+      },
+
+      solidRibs: preset.pavilion.solidRibs,
+
+      ribWidth: {
+        value: preset.pavilion.ribWidth,
+        min: 0.01,
+        max: 0.5,
+        step: 0.01,
+      },
+
+      ribDepth: {
+        value: preset.pavilion.ribDepth,
+        min: 0.01,
+        max: 0.8,
+        step: 0.01,
+      },
+
+      ribColor: preset.pavilion.ribColor,
     });
 
   // Transformation
 
   const { useTransformation, progress } = useControls("Transformation", {
-    useTransformation: true,
+    useTransformation: preset.transformation.useTransformation,
 
     progress: {
-      value: 0.5,
+      value: preset.transformation.progress,
       min: 0,
       max: 1,
       step: 0.01,
@@ -46,13 +80,32 @@ function ParametricPavilion() {
   const [{ p0, p1, p2, p3, p4, showPoints }, setPoints] = useControls(
     "Curve Control Points",
     () => ({
-      showPoints: true,
+      showPoints: preset.controlPoints.showPoints,
 
-      p0: { value: { x: -8, y: 0, z: 0 }, step: 0.1 },
-      p1: { value: { x: -4, y: 5, z: 0 }, step: 0.1 },
-      p2: { value: { x: 0, y: 1, z: 0 }, step: 0.1 },
-      p3: { value: { x: 4, y: 4, z: 0 }, step: 0.1 },
-      p4: { value: { x: 8, y: 0, z: 0 }, step: 0.1 },
+      p0: {
+        value: preset.controlPoints.p0,
+        step: 0.1,
+      },
+
+      p1: {
+        value: preset.controlPoints.p1,
+        step: 0.1,
+      },
+
+      p2: {
+        value: preset.controlPoints.p2,
+        step: 0.1,
+      },
+
+      p3: {
+        value: preset.controlPoints.p3,
+        step: 0.1,
+      },
+
+      p4: {
+        value: preset.controlPoints.p4,
+        step: 0.1,
+      },
     }),
   );
 
@@ -148,6 +201,7 @@ function ParametricPavilion() {
       });
 
       const url = URL.createObjectURL(blob);
+
       const link = document.createElement("a");
 
       link.href = url;

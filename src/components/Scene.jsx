@@ -1,18 +1,37 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Grid } from "@react-three/drei";
 import ParametricPavilion from "./ParametricPavilion";
+import preset from "../presets/pavilion-view.json" with { type: "json" };
 
 function Scene() {
   return (
-    <Canvas shadows camera={{ position: [12, 8, 16], fov: 45 }}>
+    <Canvas
+      shadows
+      camera={{
+        position: preset.camera.position,
+        fov: preset.camera.fov,
+        zoom: preset.camera.zoom,
+        near: preset.camera.near,
+        far: preset.camera.far,
+      }}
+      onCreated={({ camera }) => {
+        camera.quaternion.fromArray(preset.camera.quaternion);
+        camera.updateProjectionMatrix();
+      }}
+    >
       <color attach="background" args={["#eeeeee"]} />
 
-      <ambientLight name="ambientLight" intensity={0.5} />
+      <ambientLight
+        name="ambientLight"
+        intensity={preset.lighting.ambient.intensity}
+        color={`#${preset.lighting.ambient.color}`}
+      />
 
       <directionalLight
         name="mainLight"
-        position={[5, 12, 8]}
-        intensity={3}
+        position={preset.lighting.directional.position}
+        intensity={preset.lighting.directional.intensity}
+        color={`#${preset.lighting.directional.color}`}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -23,8 +42,6 @@ function Scene() {
         shadow-camera-far={50}
         shadow-normalBias={0.02}
       />
-
-      {/* Ground */}
 
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
@@ -39,7 +56,7 @@ function Scene() {
 
       <ParametricPavilion />
 
-      <OrbitControls makeDefault />
+      <OrbitControls makeDefault target={preset.camera.target} />
     </Canvas>
   );
 }
