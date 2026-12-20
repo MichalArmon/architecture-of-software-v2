@@ -6,13 +6,14 @@ const gold = "#FFC875";
 // featured = שורה רחבה: תמונה בצד אחד וטקסט בשני. אחרת, כרטיס קטן
 
 function ProjectCard({ project, featured, flipped }) {
-  const { title, body, tags, image, website, code } = project;
+  const { id, title, body, tags, image, website, code } = project;
 
   const direction = flipped ? "row-reverse" : "row";
 
   return (
     <Box
       component="article"
+      id={id}
       sx={{
         display: "flex",
         flexDirection: { xs: "column", md: featured ? direction : "column" },

@@ -79,7 +79,7 @@ galaxy-settings.json ──→ portfolioTimeline ──→ PortfolioExperience �
 
 **4. הרשת**: `components/network/`, החל מ-`PavilionNetwork.jsx`.
 
-**5. מה שמעל ומתחת לסצנה**: `components/ui/StoryOverlay.jsx` (הטקסטים והרמז לגלילה), `components/projects/ProjectsSection.jsx` (הפרויקטים).
+**5. מה שמעל ומתחת לסצנה**: `components/ui/StoryOverlay.jsx` (הטקסטים והרמז לגלילה), `components/projects/ProjectNodes.jsx` (הכדורים ברשת שמקשרים לפרויקטים), `components/projects/ProjectsSection.jsx` (הפרויקטים).
 
 ## מה יש בכל תיקייה
 

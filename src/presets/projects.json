@@ -5,6 +5,7 @@
     "featured": true,
     "projects": [
       {
+        "id": "classflow",
         "title": "ClassFlow",
         "body": "A full-stack platform for managing students, classes, and assignments, with attendance tracking, personalized student insights, and AI-powered tools for teachers.",
         "tags": ["React", "MUI", "Node.js", "Express", "MongoDB", "JWT", "AI Integration"],
@@ -13,6 +14,7 @@
         "code": "https://github.com/MichalArmon/ClassFlow-project"
       },
       {
+        "id": "article-hub",
         "title": "Article Hub",
         "body": "A full-stack editorial platform featuring article management, user roles, favorites, comments, and interactive machine learning tools for predicting article views.",
         "tags": ["React", "MUI", "Python", "Django REST", "PostgreSQL", "JWT", "Scikit-learn"],
@@ -21,6 +23,7 @@
         "code": "https://github.com/MichalArmon/django-react-final-project"
       },
       {
+        "id": "ban-tao-resort",
         "title": "Ban Tao Resort",
         "body": "A full-stack resort management and booking application.",
         "tags": ["React", "MUI", "Node.js", "MongoDB"],
@@ -36,6 +39,7 @@
     "featured": true,
     "projects": [
       {
+        "id": "amms",
         "title": "AMMS",
         "body": "An architectural portfolio showcasing my work as an architect, from residential design to architectural projects and visualizations.",
         "tags": ["React", "Vite", "Web Design", "Architecture"],
@@ -51,6 +55,7 @@
     "featured": false,
     "projects": [
       {
+        "id": "chroma",
         "title": "CHROMA",
         "body": "An interactive 3D sculpture exploring the relationship between shape, light, and color.",
         "tags": ["React", "Three.js", "React Three Fiber"],
@@ -59,6 +64,7 @@
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
+        "id": "aura",
         "title": "AURA",
         "body": "A bold beauty campaign pairing oversized typography with striking product photography and cinematic motion.",
         "tags": ["React", "MUI", "Motion"],
@@ -67,6 +73,7 @@
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
+        "id": "cafe-rega",
         "title": "Cafe Rega",
         "body": "A playful take on Tel Aviv café culture, with bold Hebrew typography, warm colors, and lively animations.",
         "tags": ["React", "MUI", "Motion", "RTL"],
@@ -75,6 +82,7 @@
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
+        "id": "business-landing-page",
         "title": "Business Landing Page",
         "body": "A playful landing page with floating elements, soft gradients, and subtle motion.",
         "tags": ["React", "MUI", "CSS Animations"],

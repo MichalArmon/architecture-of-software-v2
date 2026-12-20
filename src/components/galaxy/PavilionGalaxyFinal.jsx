@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { GalaxyCurves } from "./GalaxyCurves.jsx";
 import { StoryLines } from "./StoryLines.jsx";
 import { GalaxyNodes } from "./GalaxyNodes.jsx";
+import { ProjectNodes } from "../projects/ProjectNodes.jsx";
 import { PavilionNetwork } from "../network/PavilionNetwork.jsx";
 
 // ===== PavilionGalaxyFinal =====
@@ -82,6 +83,10 @@ function PavilionGalaxyFinal({
         networkProgress={networkProgress}
       />
       <GalaxyNodes data={data} networkData={networkData} uniforms={uniforms} nodeMaterialRef={nodeMaterialRef} />
+      <ProjectNodes
+        sphereTargets={networkData.sphereTargets}
+        networkProgress={networkProgress}
+      />
       <PavilionNetwork data={networkData} progress={networkProgress} clockRef={clockRef} />
     </group>
   );

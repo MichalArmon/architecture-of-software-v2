@@ -45,7 +45,7 @@
     {
       "label": "04",
       "title": "Systems",
-      "body": "The same way of thinking, now building software.",
+      "body": "The same way of thinking, now building software. Choose a node to open a project.",
       "side": "left",
       "top": "26vh",
       "width": 320
