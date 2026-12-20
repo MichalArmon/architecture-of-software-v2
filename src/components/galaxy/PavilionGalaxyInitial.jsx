@@ -2,6 +2,7 @@ import { useMemo, useEffect } from "react";
 import { createGlowTexture } from "../../geometry/createGlowTexture.js";
 import { createInitialGalaxyData } from "../../geometry/createInitialGalaxyData.js";
 import { settings } from "../../animation/portfolioTimeline.js";
+import { getWaveBounds } from "../../animation/goldWave.js";
 import { SolidRibLayer } from "../architecture/SolidRibLayer.jsx";
 import { LineLayer } from "./LineLayer.jsx";
 import { ParticleLayer } from "./ParticleLayer.jsx";
@@ -37,19 +38,8 @@ function PavilionGalaxyInitial({
   ];
   // הגבולות האופקיים של הפסל
 
-  const waveBounds = useMemo(() => {
-    let min = Infinity;
-    let max = -Infinity;
+  const waveBounds = useMemo(() => getWaveBounds(ribs), [ribs]);
 
-    ribs.forEach((rib) => {
-      rib.points.forEach((point) => {
-        min = Math.min(min, point.x);
-        max = Math.max(max, point.x);
-      });
-    });
-
-    return { min, max };
-  }, [ribs]);
   return (
     <group>
       {!galaxyOnly && (

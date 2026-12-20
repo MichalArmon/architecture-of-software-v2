@@ -1,12 +1,29 @@
 import * as THREE from "three";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
 // ===== Architecture: the original extruded ribs, narrowing toward their axes =====
 // The exact original geometry is retained at morph = 0. Mesh cross-sections
 // shrink toward their sampled centerline; no new longitudinal line geometry
 // is made for the transition.
-function createThinRibGeometry(rib) {
-  const g = new THREE.ExtrudeGeometry(...rib.geometryArgs);
-  const centerline = rib.geometryArgs[1].extrudePath.getSpacedPoints(100);
+function createThinRibGeometry(rib, segments) {
+  const [shape, options] = rib.geometryArgs;
+
+  // אותו קו בדיוק, מחולק ליותר קטעים
+
+  const path = options.extrudePath;
+  path.arcLengthDivisions = segments * 4;
+  path.updateArcLengths();
+
+  const extruded = new THREE.ExtrudeGeometry(shape, {
+    ...options,
+    steps: segments,
+  });
+
+  // הצללה רציפה לאורך הצלע. פינות חדות מ-40 מעלות נשארות חדות
+
+  const g = toCreasedNormals(extruded, THREE.MathUtils.degToRad(40));
+
+  const centerline = path.getSpacedPoints(segments);
   const p = g.attributes.position;
   const target = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {

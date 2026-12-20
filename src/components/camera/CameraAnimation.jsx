@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 
 import preset from "../../presets/pavilion-view.json" with { type: "json" };
 import settings from "../../presets/galaxy-settings.json" with { type: "json" };
-import { introEnd } from "../../animation/portfolioTimeline.js";
+import { times } from "../../animation/portfolioTimeline.js";
 
 export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
   // הגדרות תנועת המצלמה הראשונה
@@ -43,6 +43,20 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
     [startPosition, target],
   );
 
+  // מבט הפתיחה: קרוב, אל תוך המבנה
+
+  const openingPosition = useMemo(
+    () => new THREE.Vector3().fromArray(config.startPosition),
+    [config],
+  );
+
+  const openingTarget = useMemo(
+    () => new THREE.Vector3().fromArray(config.startTarget),
+    [config],
+  );
+
+  const lookPoint = useMemo(() => new THREE.Vector3(), []);
+
   const axis = useMemo(() => new THREE.Vector3(0, 1, 0), []);
 
   const rotation = useMemo(() => new THREE.Quaternion(), []);
@@ -54,10 +68,12 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
 
     // ===== Stage 1 - Architecture =====
 
-    const progress = THREE.MathUtils.smoothstep(
+    // smootherstep מתחיל ומסיים לאט יותר, כמו תנועת מצלמה בקולנוע
+
+    const progress = THREE.MathUtils.smootherstep(
       time,
-      config.startTime,
-      config.endTime,
+      times.opening[0],
+      times.opening[1],
     );
 
     const amount = config.enabled && !galaxyOnly ? 1 - progress : 0;
@@ -71,16 +87,16 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
 
       const enter = THREE.MathUtils.smoothstep(
         time,
-        gridConfig.startTime,
-        gridConfig.endTime,
+        times.whiteGrid[0],
+        times.whiteGrid[1],
       );
 
       // חזרה למבט השמור לפני תחילת הגלקסיה
 
       const exit = THREE.MathUtils.smoothstep(
         time,
-        gridConfig.endTime,
-        Math.max(gridConfig.endTime + 0.001, introEnd),
+        times.gold[0],
+        times.gold[1],
       );
 
       gridAmount = enter * (1 - exit);
@@ -88,14 +104,10 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
 
     // ===== Camera rotation =====
 
-    const initialAngle = THREE.MathUtils.degToRad(config.angleDegrees) * amount;
-
     const gridAngle =
       THREE.MathUtils.degToRad(gridConfig?.angleDegrees ?? 0) * gridAmount;
 
-    const angle = initialAngle + gridAngle;
-
-    rotation.setFromAxisAngle(axis, angle);
+    rotation.setFromAxisAngle(axis, gridAngle);
 
     // מיקום המצלמה
 
@@ -105,9 +117,14 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
 
     camera.quaternion.copy(rotation).multiply(startQuaternion);
 
-    // ===== Camera zoom =====
+    // בפתיחה המצלמה נסוגה ממבט הפתיחה אל המבט השמור
 
-    const initialZoom = THREE.MathUtils.lerp(1, config.startZoomFactor, amount);
+    if (amount > 0) {
+      camera.position.lerp(openingPosition, amount);
+      camera.lookAt(lookPoint.lerpVectors(target, openingTarget, amount));
+    }
+
+    // ===== Camera zoom =====
 
     const gridZoom = THREE.MathUtils.lerp(
       1,
@@ -115,7 +132,7 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
       gridAmount,
     );
 
-    camera.zoom = preset.camera.zoom * initialZoom * gridZoom;
+    camera.zoom = preset.camera.zoom * gridZoom;
 
     camera.updateProjectionMatrix();
 

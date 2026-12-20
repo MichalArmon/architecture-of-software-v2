@@ -3,8 +3,9 @@ import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { EffectComposer, GodRays } from "@react-three/postprocessing";
 
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
 import settings from "../../presets/galaxy-settings.json" with { type: "json" };
+import { times } from "../../animation/portfolioTimeline.js";
+import { getSunPosition } from "../../geometry/getSunPosition.js";
 
 export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
   // הגדרות קרני השמש מתוך ה-JSON
@@ -20,18 +21,7 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
   const raysRef = useRef();
 
   // מיקום מקור האור ביחס למבט השמור
-  const position = useMemo(() => {
-    const orientation = new THREE.Quaternion().fromArray(
-      preset.camera.quaternion,
-    );
-
-    const center = new THREE.Vector3().fromArray(preset.camera.target);
-
-    return new THREE.Vector3()
-      .fromArray(config.sourceOffset)
-      .applyQuaternion(orientation)
-      .add(center);
-  }, []);
+  const position = useMemo(getSunPosition, []);
 
   // Animation
 
@@ -39,8 +29,8 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
     // הזמן הנוכחי מתוך השעון המרכזי
     const time = clockRef.current;
 
-    // זמני תחילת וסיום ההיעלמות מתוך ה-JSON
-    const [start, end] = config.fadeOut;
+    // זמני תחילת וסיום ההיעלמות מהטיימליין המרכזי
+    const [start, end] = times.godRays;
 
     // מידת הנראות של קרני השמש בין 0 ל-1
     const amount =

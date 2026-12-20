@@ -20,7 +20,7 @@ export default function PortfolioScene({ manualTimeRef }) {
   return (
     <>
       <Canvas
-        shadows="percentage"
+        shadows="variance"
         camera={{
           position: preset.camera.position,
           fov: preset.camera.fov,

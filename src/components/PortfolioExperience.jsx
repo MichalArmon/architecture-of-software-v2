@@ -10,13 +10,15 @@ import { ArchitectureGodRays } from "./architecture/ArchitectureGodRays.jsx";
 import {
   getIntro,
   introEnd,
+  galaxyStart,
   intro,
   settings,
-  peopleRange,
+  times,
   getGalaxyProgress,
 } from "../animation/portfolioTimeline.js";
 
 import { Ground } from "./architecture/Ground.jsx";
+import { NightSky } from "./architecture/NightSky.jsx";
 import { People } from "./architecture/People.jsx";
 import { ArchitectureLighting } from "./architecture/ArchitectureLighting.jsx";
 
@@ -88,14 +90,14 @@ function PortfolioExperience({
     }
 
     if (!galaxyOnly && startRef.current) {
-      clockRef.current = Math.max(clockRef.current, peopleRange[0]);
+      clockRef.current = Math.max(clockRef.current, times.people[0]);
 
       startRef.current = false;
     }
 
     const t = clockRef.current;
 
-    if (buttonRef.current && t >= peopleRange[0]) {
+    if (buttonRef.current && t >= times.people[0]) {
       buttonRef.current.style.display = "none";
     }
 
@@ -103,9 +105,9 @@ function PortfolioExperience({
 
     introRef.current = s;
 
-    // מעבר צבע הרקע
+    // צבע הרקע לפני ואחרי. את המעבר עצמו מצייר NightSky
 
-    scene.background.lerpColors(colors.start, colors.end, s.background);
+    scene.background.copy(s.background < 1 ? colors.start : colors.end);
 
     // מישור החיתוך
 
@@ -113,7 +115,7 @@ function PortfolioExperience({
 
     // זמן יחסי לתחילת שלב הגלקסיה
 
-    const localTime = galaxyOnly ? t : Math.max(0, t - introEnd);
+    const localTime = galaxyOnly ? t : Math.max(0, t - galaxyStart);
 
     const { fade, morph, network } = getGalaxyProgress(localTime);
 
@@ -144,6 +146,8 @@ function PortfolioExperience({
 
       {!galaxyOnly && (
         <>
+          <NightSky introRef={introRef} colors={colors} />
+
           <Ground ribs={ribs} introRef={introRef} colors={colors} />
 
           <People introRef={introRef} clockRef={clockRef} />

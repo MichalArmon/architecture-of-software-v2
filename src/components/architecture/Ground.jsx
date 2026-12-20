@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { useRef, useMemo, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
-import { settings } from "../../animation/portfolioTimeline.js";
+import { settings, intro } from "../../animation/portfolioTimeline.js";
+import { nightFrontFunction } from "../../shaders/nightFrontShaders.js";
+import { goldWave, getWave, getWaveBounds } from "../../animation/goldWave.js";
 
-function Ground({ ribs, introRef }) {
+function Ground({ ribs, introRef, colors }) {
   const mesh = useRef();
 
   const style = settings.groundGrid;
@@ -49,20 +51,36 @@ function Ground({ ribs, introRef }) {
 
   // ===== Shader uniforms =====
 
+  const waveBounds = useMemo(() => getWaveBounds(ribs), [ribs]);
+
   const uniforms = useMemo(
     () => ({
       uGridProgress: { value: 0 },
-      uGridErase: { value: 0 },
+
+      // הלילה שעובר על הקרקע יחד עם השמיים
+
+      uNight: { value: 0 },
+      uNightSoftness: { value: intro.background.softness },
+      uNightTint: { value: new THREE.Color(intro.background.groundTint) },
+
+      // גל הזהב המשותף לגריד ולקווי הפסל
+
+      uWave: { value: 0 },
+      uWaveWidth: { value: goldWave.width },
+      uWaveBounds: {
+        value: new THREE.Vector2(waveBounds.min, waveBounds.max),
+      },
+      uGoldColor: { value: new THREE.Color(goldWave.color) },
+      uBackgroundColor: { value: colors.end },
 
       uGridOrigin: { value: grid.origin },
       uGridPitch: { value: grid.pitch },
 
       uLineWidth: { value: style.lineWidth },
-      uGridSize: { value: style.size },
 
       uGridColor: { value: new THREE.Color(style.color) },
     }),
-    [grid, style],
+    [grid, style, waveBounds, colors],
   );
 
   // ===== Material transformation =====
@@ -95,12 +113,20 @@ function Ground({ ribs, introRef }) {
         varying vec2 vGroundXZ;
 
         uniform float uGridProgress;
-        uniform float uGridErase;
+        uniform float uNight;
+        uniform float uNightSoftness;
+        uniform vec3 uNightTint;
+        uniform float uWave;
+        uniform float uWaveWidth;
+        uniform vec2 uWaveBounds;
+        uniform vec3 uGoldColor;
+        uniform vec3 uBackgroundColor;
         uniform vec2 uGridOrigin;
         uniform vec2 uGridPitch;
         uniform float uLineWidth;
-        uniform float uGridSize;
         uniform vec3 uGridColor;
+
+        ${nightFrontFunction}
         `,
       );
 
@@ -109,11 +135,13 @@ function Ground({ ribs, introRef }) {
         `
         #include <clipping_planes_fragment>
 
-        vec2 cell = abs(
-          fract(
-            (vGroundXZ - uGridOrigin) / uGridPitch + 0.5
-          ) - 0.5
-        );
+        vec2 gridCoord = (vGroundXZ - uGridOrigin) / uGridPitch;
+
+        vec2 cell = abs(fract(gridCoord + 0.5) - 0.5);
+
+        // גודל של פיקסל אחד במסך, ביחידות של משבצת גריד
+
+        vec2 pixel = max(fwidth(gridCoord), vec2(0.00001));
 
         vec2 width = mix(
           vec2(0.5),
@@ -123,19 +151,53 @@ function Ground({ ribs, introRef }) {
 
         // פתיחת החללים בין קווי הגריד
 
-        if (cell.x > width.x && cell.y > width.y) {
+        // כל קו ברוחב פיקסל לפחות ועם קצה רך, כדי שלא יתפורר לנקודות
+
+        vec2 lineHalf = max(width, pixel * 0.5);
+
+        vec2 line = 1.0 - smoothstep(
+          lineHalf - pixel * 0.5,
+          lineHalf + pixel * 0.5,
+          cell
+        );
+
+        // קרוב לאופק הקווים צפופים מדי למסך,
+        // ולכן האזור הרחוק נמס לרקע במהלך הטרנספורמציה
+
+        vec2 farLine = min(width * 2.0, 1.0)
+          * (1.0 - smoothstep(0.2, 0.8, uGridProgress));
+
+        line = mix(line, farLine, smoothstep(0.1, 0.6, pixel));
+
+        // בתחילת המעבר הקרקע עדיין אטומה לגמרי
+
+        float gridCoverage = mix(
+          1.0,
+          max(line.x, line.y),
+          smoothstep(0.0, 0.05, uGridProgress)
+        );
+
+        if (gridCoverage < 0.01) {
           discard;
         }
 
-        // העלמת הגריד בזמן המעבר לגלקסיה
+        // כמה גל הזהב כבר עבר בנקודה הזו על הקרקע
 
-        float erasePosition = mix(
-          -uGridSize * 0.5,
-           uGridSize * 0.5,
-           uGridErase
+        float wavePosition = clamp(
+          (vGroundXZ.x - uWaveBounds.x) / (uWaveBounds.y - uWaveBounds.x),
+          0.0,
+          1.0
         );
 
-        if (vGroundXZ.x < erasePosition) {
+        float waveStart = wavePosition * (1.0 - uWaveWidth);
+
+        float wavePassed = smoothstep(
+          waveStart,
+          waveStart + uWaveWidth,
+          uWave
+        );
+
+        if (wavePassed >= 1.0) {
           discard;
         }
         `,
@@ -146,10 +208,44 @@ function Ground({ ribs, introRef }) {
         `
         #include <tonemapping_fragment>
 
+        // הקרקע מחשיכה כשחזית הלילה עוברת עליה, והצללים נשמרים
+
+        float groundNight = getNight(
+          normalize(vec3(vGroundXZ.x, 0.0, vGroundXZ.y) - cameraPosition),
+          uNight,
+          uNightSoftness
+        );
+
+        gl_FragColor.rgb *= mix(vec3(1.0), uNightTint, groundNight);
+
+        // הקרקע נשארת כהה בזמן שהיא נפתחת, והקווים נדלקים ללבן בסוף
+
         gl_FragColor.rgb = mix(
           gl_FragColor.rgb,
           uGridColor,
-          uGridProgress
+          smoothstep(0.45, 1.0, uGridProgress)
+        );
+
+        // קווי הגריד נצבעים בזהב ואז נמסים אל הרקע
+
+        gl_FragColor.rgb = mix(
+          gl_FragColor.rgb,
+          uGoldColor,
+          smoothstep(0.0, 0.5, wavePassed)
+        );
+
+        gl_FragColor.rgb = mix(
+          gl_FragColor.rgb,
+          uBackgroundColor,
+          smoothstep(0.4, 1.0, wavePassed)
+        );
+
+        // ריכוך קצות הקווים אל צבע הרקע
+
+        gl_FragColor.rgb = mix(
+          uBackgroundColor,
+          gl_FragColor.rgb,
+          gridCoverage
         );
         `,
       );
@@ -165,14 +261,15 @@ function Ground({ ribs, introRef }) {
     // הקרקע והצלעות משתמשות באותה התקדמות
 
     uniforms.uGridProgress.value = s.shrink;
+    uniforms.uNight.value = s.background;
 
-    // הגריד נעלם בזמן שינוי הצבע לזהב
+    // הגריד הופך לזהב ונמס יחד עם הגל שעובר בפסל
 
-    uniforms.uGridErase.value = s.color;
+    uniforms.uWave.value = getWave(s.color);
 
     if (!mesh.current) return;
 
-    mesh.current.visible = s.color < 1;
+    mesh.current.visible = uniforms.uWave.value < 1;
 
     // התאמה לגובה נקודות הבסיס של הצלעות
 

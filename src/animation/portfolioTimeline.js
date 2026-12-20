@@ -1,39 +1,7 @@
-import savedSettings from "../presets/galaxy-settings.json" with { type: "json" };
+import settings from "../presets/galaxy-settings.json" with { type: "json" };
 import * as THREE from "three";
 
-// ערכי ברירת מחדל
-// ההגדרות מתוך ה-JSON מקבלות עדיפות
-
-const settings = {
-  ...savedSettings,
-
-  architectureToGalaxy: {
-    people: [4, 4.55],
-
-    ground: [5.75, 8.75],
-
-    solidRibs: [5.75, 8.75],
-
-    glowingLines: [5.75, 8.75],
-
-    lineColor: [9.25, 10.5],
-
-    colorWave: 0.45,
-
-    particles: [9.5, 10.5],
-
-    ...savedSettings.architectureToGalaxy,
-
-    background: {
-      startColor: "#eeeeee",
-      endColor: "#0B1424",
-      startTime: 4.55,
-      endTime: 5.75,
-
-      ...savedSettings.architectureToGalaxy?.background,
-    },
-  },
-};
+// כל הזמנים והצבעים מגיעים מה-JSON בלבד
 
 const intro = settings.architectureToGalaxy;
 
@@ -46,68 +14,49 @@ const smooth = (time, range) =>
     Math.max(range[0] + 0.001, range[1]),
   );
 
-// ===== People =====
+// ===== Stage times =====
 
-const peopleRange = intro.people;
+// ב-JSON שמור רק המשך של כל שלב, בשניות.
+// כל שלב מתחיל בדיוק כשהקודם מסתיים
 
-// ===== Architecture transformation =====
+const { durations } = intro;
 
-// הקרקע והפסל מתחילים להשתנות ביחד,
-// לאחר שהאנשים נעלמו
+const openingEnd = durations.opening;
+const peopleEnd = openingEnd + durations.peopleFade;
+const backgroundEnd = peopleEnd + durations.backgroundChange;
+const transformationEnd = backgroundEnd + durations.transformation;
+const whiteGridEnd = transformationEnd + durations.whiteGrid;
+const introEnd = whiteGridEnd + durations.goldTransition;
 
-const geometryStart = Math.max(
-  peopleRange[1],
-  intro.ground[0],
-  intro.solidRibs[0],
-  intro.glowingLines[0],
-);
+// הגלקסיה מתחילה לנוע עוד לפני שהזהב סיים להירגע
 
-// הקרקע והפסל מסיימים להשתנות ביחד
+const galaxyStart = introEnd - intro.galaxyOverlap;
 
-const geometryEnd = Math.max(
-  geometryStart + 0.1,
-  intro.ground[1],
-  intro.solidRibs[1],
-  intro.glowingLines[1],
-);
+// זמן ההתחלה והסיום של כל שלב
 
-const geometryRange = [geometryStart, geometryEnd];
-
-// ===== Color transformation =====
-
-// שינוי הצבע מתחיל רק לאחר סיום
-// הטרנספורמציה האדריכלית
-
-const colorStart = Math.max(geometryEnd, intro.lineColor[0]);
-
-const colorRange = [colorStart, Math.max(colorStart + 0.1, intro.lineColor[1])];
-
-// ===== Particles =====
-
-const dustStart = Math.max(geometryEnd, intro.particles[0]);
-
-const dustRange = [dustStart, Math.max(dustStart + 0.1, intro.particles[1])];
-
-// ===== End of architecture animation =====
-
-const introEnd = Math.max(
-  geometryEnd,
-  colorRange[1],
-  dustRange[1],
-  intro.background.endTime,
-);
+const times = {
+  opening: [0, openingEnd],
+  people: [openingEnd, peopleEnd],
+  godRays: [openingEnd, openingEnd + settings.godRays.fadeDuration],
+  // הרקע מתחיל להחשיך יחד עם התמוססות האנשים, ומסיים אחריה
+  background: [openingEnd, backgroundEnd],
+  transformation: [backgroundEnd, transformationEnd],
+  whiteGrid: [transformationEnd, whiteGridEnd],
+  gold: [whiteGridEnd, introEnd],
+  particles: [whiteGridEnd + intro.particlesAfterGoldStart, introEnd],
+};
 
 // ===== Architecture progress =====
 
 function getIntro(time) {
   // התקדמות משותפת לקרקע ולפסל
 
-  const transformation = smooth(time, geometryRange);
+  const transformation = smooth(time, times.transformation);
 
   return {
     // היעלמות האנשים
 
-    people: 1 - smooth(time, peopleRange),
+    people: 1 - smooth(time, times.people),
 
     // מצב הטרנספורמציה של הקרקע
 
@@ -115,10 +64,7 @@ function getIntro(time) {
 
     // שינוי צבע הרקע
 
-    background: smooth(time, [
-      intro.background.startTime,
-      intro.background.endTime,
-    ]),
+    background: smooth(time, times.background),
 
     // חשיפת הגיאומטריה מתחת לקרקע
     // במהלך הטרנספורמציה
@@ -135,11 +81,11 @@ function getIntro(time) {
 
     // שינוי צבע הקווים והעלמת הגריד
 
-    color: smooth(time, colorRange),
+    color: smooth(time, times.gold),
 
     // הופעת חלקיקי הגלקסיה
 
-    particles: smooth(time, dustRange),
+    particles: smooth(time, times.particles),
   };
 }
 
@@ -155,7 +101,7 @@ function getGalaxyProgress(time) {
   };
 }
 
-export { settings, getIntro, introEnd, intro, peopleRange, getGalaxyProgress };
+export { settings, getIntro, introEnd, galaxyStart, intro, times, getGalaxyProgress };
 
 // ===== Timeline end =====
 

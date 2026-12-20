@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 
 import preset from "../../presets/pavilion-view.json" with { type: "json" };
 import settings from "../../presets/galaxy-settings.json" with { type: "json" };
+import { times } from "../../animation/portfolioTimeline.js";
 
 export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
   const light = useRef();
@@ -17,11 +18,19 @@ export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
   // הגדרות ההצללה מתוך ה-JSON
   const shadows = settings.shadows;
 
-  // מיקום השמש ההתחלתי
-  const startPosition = useMemo(
+  // מיקום התאורה המקורי, שאליו חוזרים לקראת הגלקסיה
+  const savedPosition = useMemo(
     () => new THREE.Vector3().fromArray(directional.position),
     [],
   );
+
+  // מיקום השמש בתחילת הפתיחה: נמוך, כדי שהצללים יהיו ארוכים
+  const startPosition = useMemo(
+    () => new THREE.Vector3().fromArray(sun.startPosition),
+    [],
+  );
+
+  const sunPosition = useMemo(() => new THREE.Vector3(), []);
 
   // מיקום השמש הסופי
   const endPosition = useMemo(
@@ -40,16 +49,17 @@ export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
     // התקדמות הדרגתית בין 0 ל-1
     const progress = THREE.MathUtils.smoothstep(
       time,
-      sun.startTime,
-      sun.endTime,
+      times.opening[0],
+      times.opening[1],
     );
 
     // החזרת התאורה המקורית בזמן היעלמות הקרקע
-    const amount =
-      sun.enabled && !galaxyOnly ? progress * introRef.current.ground : 0;
+    const amount = sun.enabled && !galaxyOnly ? introRef.current.ground : 0;
 
-    // שינוי הדרגתי של מיקום השמש
-    light.current.position.lerpVectors(startPosition, endPosition, amount);
+    // תנועת השמש במהלך הפתיחה
+    sunPosition.lerpVectors(startPosition, endPosition, progress);
+
+    light.current.position.lerpVectors(savedPosition, sunPosition, amount);
   }, -2);
 
   return (
@@ -61,6 +71,7 @@ export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
       castShadow={!galaxyOnly}
       // רכות הצללים
       shadow-radius={shadows.radius}
+      shadow-blurSamples={shadows.blurSamples}
       // רזולוציית מפת הצללים
       shadow-mapSize-width={shadows.mapSize}
       shadow-mapSize-height={shadows.mapSize}

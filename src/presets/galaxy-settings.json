@@ -1,8 +1,8 @@
 {
   "timeline": {
-    "initialFade": [0.3, 2.8],
-    "galaxyMorph": [0.5, 6.8],
-    "networkMorph": [6.8, 9.8],
+    "initialFade": [0, 1.3],
+    "galaxyMorph": [0.1, 5.6],
+    "networkMorph": [5.6, 8.6],
     "playbackSpeed": 1
   },
   "initial": {
@@ -84,38 +84,56 @@
     "background": {
       "startColor": "#eeeeee",
       "endColor": "#0B1424",
-      "startTime": 4.55,
-      "endTime": 5.75
+      "duskColor": "#7D93B8",
+      "groundTint": "#34486C",
+      "softness": 1.1
     },
-    "people": [4, 4.55],
-    "ground": [5.75, 8.75],
-    "solidRibs": [5.75, 8.75],
-    "glowingLines": [5.75, 8.75],
-    "lineColor": [10.25, 11.5],
-    "colorWave": 0.45,
-    "particles": [10.5, 11.5]
+    "durations": {
+      "opening": 7,
+      "peopleFade": 1.8,
+      "backgroundChange": 0.6,
+      "transformation": 3,
+      "whiteGrid": 1.5,
+      "goldTransition": 2.5
+    },
+    "particlesAfterGoldStart": 1.2,
+    "galaxyOverlap": 0.8,
+    "goldWave": {
+      "color": "#FFC875",
+      "width": 0.35,
+      "glow": 1.5,
+      "settleStart": 0.65
+    }
   },
   "sunAnimation": {
     "enabled": true,
-    "startTime": 0,
-    "endTime": 4,
+    "startPosition": [6, 8, 10],
     "endPosition": [9, 8, 3]
   },
   "cameraAnimation": {
     "enabled": true,
-    "startTime": 0,
-    "endTime": 4,
-    "angleDegrees": 18,
-    "startZoomFactor": 1.4
+    "startPosition": [3.5, 0.54, -12.57],
+    "startTarget": [0.45, 3.44, -1.34]
   },
+  "peopleWave": {
+    "width": 0.55,
+    "mistColor": "#C3CCDA"
+  },
+  "people": [
+    { "model": "walking", "position": [-5, -0.05, -4], "rotation": 1.4 },
+    { "model": "sitting", "position": [2, -0.05, -5.5], "rotation": -0.9 },
+    { "model": "walking", "position": [7, -0.05, 2], "rotation": -1.2, "size": 0.94, "timeOffset": 0.6 },
+    { "model": "walking", "position": [-2, -0.05, 4.5], "rotation": 2.2, "size": 0.97, "timeOffset": 0.3 },
+    { "model": "sitting", "position": [-7, -0.05, 1], "rotation": 2.4 }
+  ],
   "godRays": {
-    "enabled": true,
+    "enabled": false,
     "color": "#FFF5E5",
     "strength": 0.5,
     "radius": 3,
     "exposure": 1,
     "sourceOffset": [-13, 20, -12],
-    "fadeOut": [4, 5.2]
+    "fadeDuration": 0.9
   },
   "architectureMaterials": {
     "ground": {
@@ -128,12 +146,15 @@
       "roughness": 0.3,
       "metalness": 0.15,
       "clearcoat": 0.6,
-      "clearcoatRoughness": 0.25
+      "clearcoatRoughness": 0.25,
+      "environment": 0.55,
+      "segments": 320
     }
   },
   "shadows": {
-    "radius": 4,
-    "mapSize": 2048,
+    "radius": 6,
+    "blurSamples": 16,
+    "mapSize": 4096,
     "cameraSize": 18,
     "normalBias": 0.02
   },
@@ -145,8 +166,6 @@
   },
   "gridCameraAnimation": {
     "enabled": true,
-    "startTime": 8.75,
-    "endTime": 10.25,
     "angleDegrees": 5,
     "zoomFactor": 1.06
   }

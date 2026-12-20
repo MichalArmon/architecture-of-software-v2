@@ -2,7 +2,35 @@ import * as THREE from "three";
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
-import { settings } from "../../animation/portfolioTimeline.js";
+import {
+  goldWave,
+  getWave,
+  getSettle,
+  getWaveAt,
+} from "../../animation/goldWave.js";
+
+const white = [1, 1, 1];
+const gold = new THREE.Color(goldWave.color).toArray();
+
+// ===== צבע של נקודה אחת על הקו =====
+
+function getPointColor(finalColor, passed, settle, decorative) {
+  // קווים דקורטיביים נדלקים מאחורי הגל, עם הבזק אור בחזית שלו
+
+  if (decorative) {
+    const flash = 4 * passed * (1 - passed) * goldWave.glow;
+
+    return finalColor.map((c) => c * (passed + flash));
+  }
+
+  // קווים ראשיים: לבן ← זהב מלא ← הצבע הסופי
+
+  return finalColor.map((c, i) => {
+    const waveColor = THREE.MathUtils.lerp(white[i], gold[i], passed);
+
+    return THREE.MathUtils.lerp(waveColor, c, settle);
+  });
+}
 
 function LineLayer({
   layer,
@@ -15,14 +43,6 @@ function LineLayer({
 }) {
   const refs = useRef([]);
   const previous = useRef(-1);
-
-  // רוחב גל שינוי הצבע
-
-  const waveWidth = THREE.MathUtils.clamp(
-    settings.architectureToGalaxy.colorWave,
-    0.05,
-    1,
-  );
 
   // ===== Build line groups =====
 
@@ -72,21 +92,17 @@ function LineLayer({
     return result;
   }, [layer, color, width, waveBounds]);
 
-  // ===== Color wave =====
-
-  function getWaveProgress(progress, position) {
-    const start = position * (1 - waveWidth);
-    const end = start + waveWidth;
-
-    return THREE.MathUtils.smoothstep(progress, start, end);
-  }
-
   // ===== Animation =====
 
   useFrame(() => {
     const { handoff, color: p } = introRef.current;
 
-    const opacity = decorative ? 0.55 : THREE.MathUtils.lerp(1, 0.55, p);
+    const wave = getWave(p);
+    const settle = getSettle(p);
+
+    // הקווים הראשיים נשארים בהירים ועבים עד שהגל מסיים לעבור
+
+    const opacity = decorative ? 0.55 : THREE.MathUtils.lerp(1, 0.55, settle);
 
     groups.forEach((group, i) => {
       const line = refs.current[i];
@@ -102,7 +118,7 @@ function LineLayer({
       line.material.linewidth = THREE.MathUtils.lerp(
         decorative ? group.width : 1.5,
         group.width,
-        p,
+        settle,
       );
 
       // אין צורך לעדכן צבעים אם הזמן לא השתנה
@@ -120,24 +136,11 @@ function LineLayer({
 
         // לכל קודקוד התקדמות עצמאית לפי המיקום שלו
 
-        const progressA = getWaveProgress(p, group.positions[j]);
+        const passedA = getWaveAt(wave, group.positions[j]);
+        const passedB = getWaveAt(wave, group.positions[j + 1]);
 
-        const progressB = getWaveProgress(p, group.positions[j + 1]);
-
-        // הקווים הראשיים מתחילים בלבן
-        // הקווים הדקורטיביים מתחילים בשחור (ללא אור)
-
-        const startColor = decorative ? 0 : 1;
-
-        a.setXYZ(
-          j / 2,
-          ...c0.map((c) => THREE.MathUtils.lerp(startColor, c, progressA)),
-        );
-
-        b.setXYZ(
-          j / 2,
-          ...c1.map((c) => THREE.MathUtils.lerp(startColor, c, progressB)),
-        );
+        a.setXYZ(j / 2, ...getPointColor(c0, passedA, settle, decorative));
+        b.setXYZ(j / 2, ...getPointColor(c1, passedB, settle, decorative));
       }
 
       a.needsUpdate = true;
