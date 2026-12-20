@@ -1,6 +1,4 @@
-import * as THREE from "three";
 import { backgroundVertexShader, backgroundFragmentShader } from "../../shaders/networkBackgroundShaders.js";
-import { networkLineVertexShader, networkLineFragmentShader } from "../../shaders/networkLineShaders.js";
 import { settings } from "../../animation/portfolioTimeline.js";
 
 // ===== NetworkBackground =====
@@ -20,40 +18,6 @@ function NetworkBackground({ uniforms, backgroundMaterial }) {
         toneMapped={false}
       />
     </mesh>
-  );
-}
-
-
-// ===== NetworkLines =====
-function NetworkLines({ data, uniforms, lineMaterial }) {
-  return (
-    <lineSegments frustumCulled={false}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[data.linePositions, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-aTarget"
-          args={[data.lineTargets, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-aStrength"
-          args={[data.lineStrengths, 1]}
-        />
-      </bufferGeometry>
-
-      <shaderMaterial
-        ref={lineMaterial}
-        uniforms={uniforms.line}
-        vertexShader={networkLineVertexShader}
-        fragmentShader={networkLineFragmentShader}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        toneMapped={false}
-      />
-    </lineSegments>
   );
 }
 
@@ -85,4 +49,4 @@ function NetworkSpheres({ data, spheresRef, sphereMaterial }) {
   );
 }
 
-export { NetworkBackground, NetworkLines, NetworkSpheres };
+export { NetworkBackground, NetworkSpheres };

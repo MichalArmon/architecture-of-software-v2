@@ -2,13 +2,10 @@ import { settings } from "../animation/portfolioTimeline.js";
 
 // ===== createNetworkConnections =====
 function createNetworkConnections(selectedNodes, random) {
-  const linePositions = [];
-  const lineTargets = [];
-  const lineStrengths = [];
-
   const particlePositions = [];
   const particleTargets = [];
   const particlePhases = [];
+  const edges = [];
   const connections = new Set();
   const degree = new Map();
   const maxDegree = settings.network.maxDegree;
@@ -19,7 +16,7 @@ function createNetworkConnections(selectedNodes, random) {
 
   // CREATE CONNECTION
 
-  function connect(a, b, strength = 1, enforceDegree = true) {
+  function connect(a, b, enforceDegree = true) {
     if (!a || !b || a.id === b.id) return false;
 
     const key = [a.id, b.id].sort((x, y) => x - y).join("-");
@@ -34,14 +31,9 @@ function createNetworkConnections(selectedNodes, random) {
     }
 
     connections.add(key);
+    edges.push([a.id, b.id]);
     degree.set(a.id, getDegree(a.id) + 1);
     degree.set(b.id, getDegree(b.id) + 1);
-
-    linePositions.push(...a.source.toArray(), ...b.source.toArray());
-
-    lineTargets.push(...a.target.toArray(), ...b.target.toArray());
-
-    lineStrengths.push(strength, strength);
 
     particlePositions.push(...a.target.toArray());
 
@@ -77,7 +69,7 @@ function createNetworkConnections(selectedNodes, random) {
         });
       });
 
-      connect(closestA, closestB, 1, false);
+      connect(closestA, closestB, false);
 
       connected.push(closestB);
       remaining.splice(closestIndex, 1);
@@ -99,7 +91,7 @@ function createNetworkConnections(selectedNodes, random) {
     let addedShort = 0;
     for (const { node } of neighbors) {
       if (addedShort >= 2) break;
-      if (connect(a, node, 0.9, true)) addedShort++;
+      if (connect(a, node)) addedShort++;
     }
 
     // Medium connections
@@ -108,7 +100,7 @@ function createNetworkConnections(selectedNodes, random) {
       if (mediumNeighbors.length > 0) {
         const medium =
           mediumNeighbors[Math.floor(random() * mediumNeighbors.length)];
-        connect(a, medium.node, 0.8, true);
+        connect(a, medium.node);
       }
     }
 
@@ -119,11 +111,11 @@ function createNetworkConnections(selectedNodes, random) {
         .filter((neighbor) => neighbor.distance < 14);
       if (longNeighbors.length > 0) {
         const long = longNeighbors[Math.floor(random() * longNeighbors.length)];
-        connect(a, long.node, 0.55, true);
+        connect(a, long.node);
       }
     }
   });
-  return { linePositions, lineTargets, lineStrengths, particlePositions, particleTargets, particlePhases };
+  return { edges, particlePositions, particleTargets, particlePhases };
 }
 
 export { createNetworkConnections };

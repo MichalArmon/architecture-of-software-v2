@@ -1,45 +1,132 @@
-# Architecture of Software — Modular portfolio
+# Architecture of Software
 
-זו אותה האנימציה שאושרה בגרסת הקובץ היחיד. הפיצול מפריד בין אחריויות, לא בין גרסאות של הצלעות.
+פורטפוליו תלת-ממדי של מיכל ערמון. פביליון פרמטרי הופך בהדרגה לקווים, לחלקיקים ולרשת נתונים:
+**Space → Geometry → Data → Systems**.
+
+בנוי ב-React, Vite, Three.js ו-React Three Fiber.
 
 ## הפעלה
-פתחי את התיקייה שחילצת מה-ZIP ב-VS Code:
+
 ```bash
 npm ci
 npm run dev
 ```
 
-- `/` — הפורטפוליו, אנימציה אוטומטית (או לחיצה על Begin).
-- `/?edit=1` — עורך Leva המקורי.
-- `/?galaxy=1` — רק הגלקסיות והרשת.
-- `/?galaxy=1&manual=1` — סליידר פנימי לבדיקה.
-- `/?time=6.8` — הקפאת הפורטפוליו בשנייה מסוימת לבדיקה.
+| כתובת | מה רואים |
+| --- | --- |
+| `/` | הפורטפוליו: ארבע גלילות, ואחריהן הפרויקטים |
+| `/?edit=1` | עורך הפביליון (Leva) |
+| `/?time=8.4` | פריים קפוא בשנייה מסוימת, לבדיקה |
+| `/?galaxy=1` | רק שלבי הגלקסיה והרשת |
+| `/?galaxy=1&manual=1` | אותם שלבים עם סליידר |
 
-## סדר מומלץ לקריאת הקוד
+## איך הכול מתחבר
+
+```
+pavilion-view.json ──→ createPavilionRibs ──→ ribs ───────────┐
+                                                              ↓
+galaxy-settings.json ──→ portfolioTimeline ──→ PortfolioExperience ──→ כל השכבות
+                         (מתי כל שלב קורה)      (השעון היחיד)          (מציירות)
+```
+
+1. `PortfolioExperience.jsx` מקדם שעון אחד בכל פריים. כל גלילה מריצה אותו עד התחנה הבאה (`scrollStory.js`).
+2. הוא שואל את `portfolioTimeline.js` כמה כל שלב התקדם, ומקבל מספרים בין 0 ל-1.
+3. הוא שומר אותם ב-refs (למשל `introRef`), וכל שכבה קוראת משם את המספר שלה.
+
+לכן אין שעון נפרד בשום קומפוננטה.
+
+## סדר קריאה מומלץ
+
+כל הנתיבים הם בתוך `src/`.
+
+**1. הבסיס**
 
 | קובץ | תפקיד |
 | --- | --- |
-| `src/App.jsx` | בחירה בין העורך לפורטפוליו |
-| `src/components/PortfolioScene.jsx` | Canvas, מצלמה, תאורה וכפתור Begin |
-| `src/components/PortfolioExperience.jsx` | השעון היחיד, עדכון הפריים ותיאום כל השלבים |
-| `src/animation/portfolioTimeline.js` | חישוב ההתקדמות של המעברים מתוך ה-JSON |
-| `src/components/architecture/Ground.jsx` | הקרקע והצללים נעלמים לפני שינוי הגיאומטריה |
-| `src/components/architecture/People.jsx` | דמויות האנשים |
-| `src/components/architecture/SolidRibLayer.jsx` | הצלעות המלאות וההצטמצמות שלהן |
-| `src/components/galaxy/PavilionGalaxyInitial.jsx` | חיבור הצלעות, הקווים והחלקיקים |
-| `src/components/galaxy/LineLayer.jsx` | אותן שכבות קווים משתנות מלבן לזהוב |
-| `src/components/galaxy/ParticleLayer.jsx` | הופעה הדרגתית של אבק הגלקסיה |
-| `src/components/galaxy/PavilionGalaxyFinal.jsx` | הגלקסיה השנייה |
-| `src/components/network/PavilionNetwork.jsx` | רשת הנתונים |
+| `App.jsx` | בחירה בין הפורטפוליו, העורך ותצוגות הבדיקה |
+| `components/PortfolioPage.jsx` | מבנה הדף: הסיפור ומתחתיו הפרויקטים |
+| `components/PortfolioScene.jsx` | ה-Canvas והמצלמה ההתחלתית |
+| `animation/portfolioTimeline.js` | חישוב הזמנים וההתקדמות של כל שלב |
+| `animation/scrollStory.js` | הקשר בין הגלילה לשעון |
+| `animation/useStepScroll.js` | כל תנועת גלגלת מעבירה תחנה אחת |
+| `components/PortfolioExperience.jsx` | השעון המרכזי וסדר השכבות |
+| `components/camera/CameraAnimation.jsx` | תנועת המצלמה |
 
-`geometry/` מכיל פונקציות יצירת נתונים וגיאומטריה בלבד. `shaders/` מכיל את קוד ה-GLSL המקורי. `components/network/` מכיל את שכבות הרינדור של הרשת. אין שינוי בקוד השיידרים, בגיאומטריה, במיקומי הקווים או בלוגיקת האנימציה.
+**2. השלב האדריכלי**: `components/architecture/`
 
-## איפה משנים את ההגדרות?
-- `src/presets/pavilion-view.json`: הגיאומטריה, המצלמה והתאורה ההתחלתית.
-- `src/presets/galaxy-settings.json`: צבעים, חלקיקים, זמני המעברים ומהירות האנימציה.
-- `architectureToGalaxy`: הזמנים בשניות מתחילת הפורטפוליו.
-- `timeline`: הזמנים בשניות מסיום הפתיחה האדריכלית.
+| קובץ | תפקיד | קבצים שעוזרים לו |
+| --- | --- | --- |
+| `SolidRibLayer.jsx` | הצלעות המלאות וההצטמצמות שלהן לקווים | `geometry/createThinRibGeometry.js`, `geometry/createStudioEnvironment.js` |
+| `Ground.jsx` | הקרקע שהופכת לגריד | `geometry/createGroundGrid.js`, `shaders/groundGridShader.js` |
+| `People.jsx` | האנשים וההתמוססות שלהם | `shaders/peopleDissolveShader.js` |
+| `NightSky.jsx` | המעבר מיום ללילה | `shaders/nightFrontShaders.js` |
+| `ArchitectureLighting.jsx` | השמש והצללים | |
+| `ArchitectureGodRays.jsx` | קרני אור, כבויות כרגע ב-JSON | `geometry/getSunPosition.js` |
 
-שני קובצי ה-JSON זהים לגרסה המאושרת. בקרת Leva המקורית נשארה ללא שינוי, כולל ParametricPavilion (החריג למגבלת 200 השורות משום שביקשת לא לגעת בו).
+**3. מקווים לגלקסיה**: `components/galaxy/`
 
-כל הגדרות האנימציה נשמרו. אין צורך לשנות ידנית את הסליידר כדי שהפורטפוליו יתחיל.
+| קובץ | תפקיד |
+| --- | --- |
+| `PavilionGalaxyInitial.jsx` | חיבור הצלעות, הקווים והחלקיקים |
+| `StoryLines.jsx` | 18 הקווים שמלווים את כל הסיפור: גריד ← צלעות ← גלקסיה ← חיבורי הרשת |
+| `LineLayer.jsx` | הקווים העדינים שבין הצלעות |
+| `ParticleLayer.jsx` | הופעת החלקיקים |
+| `PavilionGalaxyFinal.jsx` | הגלקסיה הנעה, והחיבור שלה לרשת |
+
+`geometry/createStoryLines.js` קובע איפה כל קו עובר בכל שלב, ו-`geometry/createNetworkTrails.js` בונה לכל קו מסלול בין הנודים.
+
+`animation/goldWave.js` מחשב את גל הזהב, המשותף לקווים ולגריד.
+
+**4. הרשת**: `components/network/`, החל מ-`PavilionNetwork.jsx`.
+
+**5. מה שמעל ומתחת לסצנה**: `components/ui/StoryOverlay.jsx` (הטקסטים והרמז לגלילה), `components/projects/ProjectsSection.jsx` (הפרויקטים).
+
+## מה יש בכל תיקייה
+
+| תיקייה | מה בפנים |
+| --- | --- |
+| `presets/` | ההגדרות, בקובצי JSON |
+| `animation/` | זמנים והתקדמות |
+| `components/` | מה שמופיע על המסך |
+| `geometry/` | חישוב נקודות וצורות |
+| `shaders/` | קוד שרץ על כרטיס המסך (GLSL) |
+
+## איפה משנים הגדרות
+
+**`presets/pavilion-view.json`**: צורת הפביליון, המבט השמור והתאורה. הערכים מגיעים מהעורך.
+המבט השמור קובע גם את מיקום הגלקסיה והרשת, ולכן שינוי שלו ישפיע גם עליהן.
+
+**`presets/projects.json`**: הפרויקטים: טקסטים, קישורים ותמונות (התמונות ב-`public/images/projects/`).
+
+**`presets/galaxy-settings.json`**: כל השאר.
+
+| מה רוצים לשנות | איפה ב-JSON |
+| --- | --- |
+| משך כל שלב, בשניות | `architectureToGalaxy.durations` |
+| מהירות של כל אחת מהגלילות, ומהירות החזרה אחורה | `scroll` |
+| צבעי הרקע והלילה | `architectureToGalaxy.background` |
+| גל הזהב | `architectureToGalaxy.goldWave` |
+| הטקסטים | `storyText` |
+| מבטי המצלמה: הפתיחה והקווים | `cameraViews` |
+| עובי הקווים, ההילה והצבעים | `storyLines` |
+| האנשים וההתמוססות | `people`, `peopleWave` |
+| חומרי הצלעות והקרקע | `architectureMaterials` |
+| השמש והצללים | `sunAnimation`, `shadows` |
+| הגריד | `groundGrid` |
+| זמני הגלקסיה והרשת | `timeline` (נספר מתחילת הגלקסיה) |
+
+כל שלב אדריכלי מתחיל ביחס לקודם. אם מאריכים אחד, הבאים זזים אחריו לבד.
+
+## בדיקות
+
+```bash
+npm run build
+npm run lint
+```
+
+אין כרגע בדיקות אוטומטיות. בודקים מראה בעזרת `/?time=`.
+
+## מוסכמות
+
+- יעד של עד 200 שורות לקובץ. `ParametricPavilion.jsx` (העורך) חורג מזה בכוונה.
+- הסברים בעברית; שמות, קוד וטקסט באתר באנגלית.

@@ -3,9 +3,10 @@ import preset from "../presets/pavilion-view.json" with { type: "json" };
 import { createNetworkTargets } from "./createNetworkTargets.js";
 import { settings } from "../animation/portfolioTimeline.js";
 import { createNetworkConnections } from "./createNetworkConnections.js";
+import { createNetworkTrails } from "./createNetworkTrails.js";
 
 // ===== createNetworkData =====
-function createNetworkData(nodeTargets, nodeSizes) {
+function createNetworkData(nodeTargets, nodeSizes, trailCount) {
   const spherePositions = [];
   const sphereTargets = [];
   const sphereSizes = [];
@@ -41,7 +42,15 @@ function createNetworkData(nodeTargets, nodeSizes) {
   // Select connected nodes
 
   const selectedNodes = nodes.filter((_, i) => i % 2 === 0).slice(0, settings.network.maxNodes);
-  const { linePositions, lineTargets, lineStrengths, particlePositions, particleTargets, particlePhases } = createNetworkConnections(selectedNodes, random);
+  const { edges, particlePositions, particleTargets, particlePhases } = createNetworkConnections(selectedNodes, random);
+  // מסלול של נודים לכל צלע, כדי שהצלעות יהפכו לחיבורי הרשת
+
+  const targetById = new Map(selectedNodes.map((n) => [n.id, n.target]));
+
+  const trails = createNetworkTrails(edges, trailCount).map((trail) =>
+    trail.map((id) => targetById.get(id)),
+  );
+
   // GOLDEN SPHERES
 
   selectedNodes.forEach((node, i) => {
@@ -71,9 +80,7 @@ function createNetworkData(nodeTargets, nodeSizes) {
   return {
     targets: new Float32Array(targets),
 
-    linePositions: new Float32Array(linePositions),
-    lineTargets: new Float32Array(lineTargets),
-    lineStrengths: new Float32Array(lineStrengths),
+    trails,
 
     particlePositions: new Float32Array(particlePositions),
     particleTargets: new Float32Array(particleTargets),

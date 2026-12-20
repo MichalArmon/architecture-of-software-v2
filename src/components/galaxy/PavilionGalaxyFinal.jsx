@@ -4,11 +4,18 @@ import { createFinalGalaxyData } from "../../geometry/createFinalGalaxyData.js";
 import { createNetworkData } from "../../geometry/createNetworkData.js";
 import { useFrame } from "@react-three/fiber";
 import { GalaxyCurves } from "./GalaxyCurves.jsx";
+import { StoryLines } from "./StoryLines.jsx";
 import { GalaxyNodes } from "./GalaxyNodes.jsx";
 import { PavilionNetwork } from "../network/PavilionNetwork.jsx";
 
 // ===== PavilionGalaxyFinal =====
-function PavilionGalaxyFinal({ ribs, animation, networkProgress, clockRef }) {
+function PavilionGalaxyFinal({
+  ribs,
+  introRef,
+  animation,
+  networkProgress,
+  clockRef,
+}) {
 
   const nodeMaterialRef = useRef();
   const lineMaterialRef = useRef();
@@ -30,8 +37,8 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress, clockRef }) {
   // GENERATE STAGE 3 NETWORK
 
   const networkData = useMemo(() => {
-    return createNetworkData(data.nodeTargets, data.nodeSizes);
-  }, [data]);
+    return createNetworkData(data.nodeTargets, data.nodeSizes, ribs.length);
+  }, [data, ribs]);
 
   // UPDATE ANIMATION UNIFORMS
 
@@ -67,6 +74,13 @@ function PavilionGalaxyFinal({ ribs, animation, networkProgress, clockRef }) {
   return (
     <group>
       <GalaxyCurves data={data} uniforms={uniforms} lineMaterialRef={lineMaterialRef} />
+      <StoryLines
+        ribs={ribs}
+        trails={networkData.trails}
+        introRef={introRef}
+        animation={animation}
+        networkProgress={networkProgress}
+      />
       <GalaxyNodes data={data} networkData={networkData} uniforms={uniforms} nodeMaterialRef={nodeMaterialRef} />
       <PavilionNetwork data={networkData} progress={networkProgress} clockRef={clockRef} />
     </group>

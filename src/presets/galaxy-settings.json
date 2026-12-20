@@ -5,22 +5,56 @@
     "networkMorph": [5.6, 8.6],
     "playbackSpeed": 1
   },
+  "scroll": {
+    "playbackSpeed": [3, 3, 2.5, 1.5],
+    "catchUpSpeed": 4
+  },
+  "storyText": [
+    {
+      "label": "Architect → Developer",
+      "title": "Michal Armon",
+      "body": "Designing spaces. Building experiences.",
+      "side": "right",
+      "top": "9vh",
+      "width": 420
+    },
+    {
+      "label": "01",
+      "title": "Space",
+      "body": "It begins with a place that people can walk through.",
+      "side": "left",
+      "top": "26vh",
+      "width": 420
+    },
+    {
+      "label": "02",
+      "title": "Geometry",
+      "body": "Beneath every structure there are lines, and the relationships between them.",
+      "side": "left",
+      "top": "9vh",
+      "width": 250
+    },
+    {
+      "label": "03",
+      "title": "Data",
+      "body": "The relationships stay. The form becomes information.",
+      "side": "left",
+      "top": "26vh",
+      "width": 320
+    },
+    {
+      "label": "04",
+      "title": "Systems",
+      "body": "The same way of thinking, now building software.",
+      "side": "left",
+      "top": "26vh",
+      "width": 320
+    }
+  ],
   "initial": {
     "endFade": 0.16,
     "backgroundParticles": 1800,
     "lines": {
-      "halo": {
-        "color": "#52351A",
-        "width": 3.5
-      },
-      "primary": {
-        "color": "#FFC875",
-        "width": 1.1
-      },
-      "accent": {
-        "color": "#FFE0A0",
-        "width": 1.65
-      },
       "blue": {
         "color": "#547CB8",
         "width": 0.65
@@ -97,7 +131,7 @@
       "goldTransition": 2.5
     },
     "particlesAfterGoldStart": 1.2,
-    "galaxyOverlap": 0.8,
+    "galaxyOverlap": 0,
     "goldWave": {
       "color": "#FFC875",
       "width": 0.35,
@@ -110,20 +144,25 @@
     "startPosition": [6, 8, 10],
     "endPosition": [9, 8, 3]
   },
-  "cameraAnimation": {
-    "enabled": true,
-    "startPosition": [3.5, 0.54, -12.57],
-    "startTarget": [0.45, 3.44, -1.34]
+  "cameraViews": {
+    "opening": {
+      "position": [3.5, 0.54, -12.57],
+      "target": [0.45, 3.44, -1.34]
+    },
+    "lines": {
+      "position": [-18, 12.5, -27],
+      "target": [-1, 2.5, 1.5]
+    }
   },
   "peopleWave": {
     "width": 0.55,
     "mistColor": "#C3CCDA"
   },
   "people": [
-    { "model": "walking", "position": [-5, -0.05, -4], "rotation": 1.4 },
+    { "model": "walking", "position": [-5, -0.05, -4], "rotation": 1.4, "walkRadius": 3 },
     { "model": "sitting", "position": [2, -0.05, -5.5], "rotation": -0.9 },
-    { "model": "walking", "position": [7, -0.05, 2], "rotation": -1.2, "size": 0.94, "timeOffset": 0.6 },
-    { "model": "walking", "position": [-2, -0.05, 4.5], "rotation": 2.2, "size": 0.97, "timeOffset": 0.3 },
+    { "model": "walking", "position": [7, -0.05, 2], "rotation": -1.2, "walkRadius": -3, "size": 0.94, "timeOffset": 0.6 },
+    { "model": "walking", "position": [-2, -0.05, 4.5], "rotation": 2.2, "walkRadius": -3, "size": 0.97, "timeOffset": 0.3 },
     { "model": "sitting", "position": [-7, -0.05, 1], "rotation": 2.4 }
   ],
   "godRays": {
@@ -162,11 +201,22 @@
     "size": 200,
     "crossSpacing": 1,
     "lineWidth": 0.015,
-    "color": "#FFFFFF"
+    "color": "#FFFFFF",
+    "opacity": 0.4,
+    "fadeDistance": [25, 80],
+    "settledColor": "#2F4A75"
   },
-  "gridCameraAnimation": {
-    "enabled": true,
-    "angleDegrees": 5,
-    "zoomFactor": 1.06
+  "storyLines": {
+    "width": 1.6,
+    "glow": 0.45,
+    "glowSize": 7,
+    "floorLength": 70,
+    "floorSegments": 24,
+    "colors": {
+      "main": "#FFC875",
+      "accent": "#FFE0A0",
+      "blue": "#7FA6E0",
+      "network": "#FFB859"
+    }
   }
 }

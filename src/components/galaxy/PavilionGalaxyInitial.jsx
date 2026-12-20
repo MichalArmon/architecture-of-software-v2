@@ -19,14 +19,10 @@ function PavilionGalaxyInitial({
   const data = useMemo(() => createInitialGalaxyData(ribs), [ribs]);
   const style = settings.initial.lines,
     particles = settings.initial.particles;
-  // שכבות הקווים המקוריות. ה-LineLayer משנה את הצבע שלהן מלבן לצבע הסופי.
+  // הקווים העדינים בין הצלעות. את הצלעות עצמן מצייר StoryLines
   const lines = [
-    [data.accentLines, style.halo, true],
-    [data.primaryLines, style.primary, false],
-    [data.accentLines, style.accent, false],
-    [data.blueLines, style.blue, false],
-    [data.transverseLines, style.blue, true],
-    [data.diagonalLines, style.diagonal, true],
+    [data.transverseLines, style.blue],
+    [data.diagonalLines, style.diagonal],
   ];
   // שכבות החלקיקים מופיעות בהדרגה אחרי ההמרה לקווים.
   const dust = [
@@ -45,14 +41,13 @@ function PavilionGalaxyInitial({
       {!galaxyOnly && (
         <SolidRibLayer ribs={ribs} introRef={introRef} clipPlane={clipPlane} />
       )}
-      {lines.map(([layer, style, decorative], i) => (
+      {lines.map(([layer, style], i) => (
         <LineLayer
           key={i}
           layer={layer}
           {...style}
           introRef={introRef}
           fadeRef={fadeRef}
-          decorative={decorative}
           waveBounds={waveBounds}
         />
       ))}

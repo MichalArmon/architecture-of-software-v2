@@ -20,12 +20,6 @@ function getWave(colorProgress) {
   return Math.min(colorProgress / goldWave.settleStart, 1);
 }
 
-// התקדמות ההירגעות למראה הסופי, אחרי שהגל סיים
-
-function getSettle(colorProgress) {
-  return THREE.MathUtils.smoothstep(colorProgress, goldWave.settleStart, 1);
-}
-
 // כמה הגל כבר עבר בנקודה מסוימת (0 = עוד לא הגיע, 1 = עבר)
 
 function getWaveAt(wave, position) {
@@ -34,4 +28,4 @@ function getWaveAt(wave, position) {
   return THREE.MathUtils.smoothstep(wave, start, start + goldWave.width);
 }
 
-export { goldWave, getWaveBounds, getWave, getSettle, getWaveAt };
+export { goldWave, getWaveBounds, getWave, getWaveAt };

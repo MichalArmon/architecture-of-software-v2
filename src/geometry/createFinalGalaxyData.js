@@ -50,22 +50,7 @@ function createFinalGalaxyData(ribs) {
         );
       }
 
-      // Longitudinal curves
-
-      if (i % 4 === 0 && rib.points[j + 1]) {
-        const nextU = (j + 1) / (rib.points.length - 1);
-
-        addLine(
-          point,
-          rib.points[j + 1],
-          target,
-          galaxyPoint(nextU, v),
-          color,
-          endFade(u),
-          endFade(nextU),
-          i % 8 === 0 ? 3.2 : 2.2,
-        );
-      }
+      // The ribs themselves are drawn by StoryLines
 
       // Cross connections
 

@@ -13,9 +13,14 @@ import {
   galaxyStart,
   intro,
   settings,
-  times,
   getGalaxyProgress,
 } from "../animation/portfolioTimeline.js";
+
+import {
+  advanceStory,
+  getStopIndex,
+  writeStoryState,
+} from "../animation/scrollStory.js";
 
 import { Ground } from "./architecture/Ground.jsx";
 import { NightSky } from "./architecture/NightSky.jsx";
@@ -28,8 +33,8 @@ import { PavilionGalaxyFinal } from "./galaxy/PavilionGalaxyFinal.jsx";
 function PortfolioExperience({
   galaxyOnly,
   manualTimeRef,
-  startRef,
-  buttonRef,
+  storyRef,
+  overlayRef,
 }) {
   // הגיאומטריה המשותפת לכל שלבי האנימציה
 
@@ -38,6 +43,10 @@ function PortfolioExperience({
   // השעון המרכזי
 
   const clockRef = useRef(0);
+
+  // זמן חי שלא עוצר בין הגלילות: הליכת האנשים, והריחוף של הגלקסיה והרשת
+
+  const liveTimeRef = useRef(0);
 
   // התקדמות השלב האדריכלי
 
@@ -82,24 +91,30 @@ function PortfolioExperience({
   // עדכון השעון והאנימציה בכל פריים
 
   useFrame(({ scene }, delta) => {
+    const step = Math.min(delta, 0.1) * settings.timeline.playbackSpeed;
+
     if (manualTimeRef) {
+      // תצוגת בדיקה: זמן קבוע או סליידר
+
       clockRef.current = manualTimeRef.current;
+      liveTimeRef.current = manualTimeRef.current;
+    } else if (storyRef?.current) {
+      // האתר: כל גלילה מריצה את הסיפור עד התחנה הבאה
+
+      const stopIndex = getStopIndex(storyRef.current);
+
+      clockRef.current = advanceStory(clockRef.current, stopIndex, step);
+      liveTimeRef.current += step;
+
+      writeStoryState(overlayRef.current, clockRef.current, stopIndex);
     } else {
-      clockRef.current +=
-        Math.min(delta, 0.1) * settings.timeline.playbackSpeed;
-    }
+      // הגלקסיה לבדה: הזמן רץ ברצף
 
-    if (!galaxyOnly && startRef.current) {
-      clockRef.current = Math.max(clockRef.current, times.people[0]);
-
-      startRef.current = false;
+      clockRef.current += step;
+      liveTimeRef.current += step;
     }
 
     const t = clockRef.current;
-
-    if (buttonRef.current && t >= times.people[0]) {
-      buttonRef.current.style.display = "none";
-    }
 
     const s = galaxyOnly ? getIntro(introEnd) : getIntro(t);
 
@@ -127,12 +142,7 @@ function PortfolioExperience({
 
   return (
     <>
-      <CameraAnimation
-        clockRef={clockRef}
-        animation={animation}
-        networkProgress={networkProgress}
-        galaxyOnly={galaxyOnly}
-      />
+      <CameraAnimation clockRef={clockRef} galaxyOnly={galaxyOnly} />
       {/* Animated sunlight */}
       <ArchitectureGodRays clockRef={clockRef} galaxyOnly={galaxyOnly} />
 
@@ -148,9 +158,14 @@ function PortfolioExperience({
         <>
           <NightSky introRef={introRef} colors={colors} />
 
-          <Ground ribs={ribs} introRef={introRef} colors={colors} />
+          <Ground
+            ribs={ribs}
+            introRef={introRef}
+            fadeRef={fadeRef}
+            colors={colors}
+          />
 
-          <People introRef={introRef} clockRef={clockRef} />
+          <People introRef={introRef} clockRef={liveTimeRef} />
         </>
       )}
 
@@ -168,9 +183,10 @@ function PortfolioExperience({
 
       <PavilionGalaxyFinal
         ribs={ribs}
+        introRef={introRef}
         animation={animation}
         networkProgress={networkProgress}
-        clockRef={clockRef}
+        clockRef={liveTimeRef}
       />
     </>
   );

@@ -5,7 +5,6 @@ import { useRef, useMemo } from "react";
 import { settings } from "../../animation/portfolioTimeline.js";
 import {
   NetworkBackground,
-  NetworkLines,
   NetworkSpheres,
 } from "./NetworkStructure.jsx";
 import { NetworkBokeh, NetworkParticles } from "./NetworkAtmosphere.jsx";
@@ -14,7 +13,6 @@ import { NetworkBokeh, NetworkParticles } from "./NetworkAtmosphere.jsx";
 function PavilionNetwork({ data, progress, clockRef }) {
   const camera = useThree((state) => state.camera);
 
-  const lineMaterial = useRef();
   const particleMaterial = useRef();
   const bokehMaterial = useRef();
   const backgroundMaterial = useRef();
@@ -26,10 +24,6 @@ function PavilionNetwork({ data, progress, clockRef }) {
 
   const uniforms = useMemo(
     () => ({
-      line: {
-        uProgress: { value: 0 },
-        uTime: { value: 0 },
-      },
       particle: {
         uProgress: { value: 0 },
         uTime: { value: 0 },
@@ -69,7 +63,6 @@ function PavilionNetwork({ data, progress, clockRef }) {
     const t = clockRef.current;
 
     const materials = [
-      lineMaterial.current,
       particleMaterial.current,
       bokehMaterial.current,
       backgroundMaterial.current,
@@ -127,11 +120,6 @@ function PavilionNetwork({ data, progress, clockRef }) {
       <NetworkBackground
         uniforms={uniforms}
         backgroundMaterial={backgroundMaterial}
-      />
-      <NetworkLines
-        data={data}
-        uniforms={uniforms}
-        lineMaterial={lineMaterial}
       />
       <NetworkSpheres
         data={data}

@@ -32,6 +32,10 @@ const introEnd = whiteGridEnd + durations.goldTransition;
 
 const galaxyStart = introEnd - intro.galaxyOverlap;
 
+// סוף הסיפור: הרשת הושלמה
+
+const storyEnd = galaxyStart + getTimelineEnd();
+
 // זמן ההתחלה והסיום של כל שלב
 
 const times = {
@@ -43,6 +47,9 @@ const times = {
   transformation: [backgroundEnd, transformationEnd],
   whiteGrid: [transformationEnd, whiteGridEnd],
   gold: [whiteGridEnd, introEnd],
+  // המצלמה נעה ברצף לאורך כל קטע הקווים, ושוב בדרך לרשת
+  linesCamera: [openingEnd, whiteGridEnd],
+  networkCamera: [galaxyStart, galaxyStart + settings.timeline.galaxyMorph[1]],
   particles: [whiteGridEnd + intro.particlesAfterGoldStart, introEnd],
 };
 
@@ -77,7 +84,7 @@ function getIntro(time) {
 
     // חיבור הצלעות לקווים בסוף ההצטמצמות
 
-    handoff: smooth(transformation, [0.78, 1]),
+    handoff: smooth(transformation, [0.5, 0.9]),
 
     // שינוי צבע הקווים והעלמת הגריד
 
@@ -101,7 +108,7 @@ function getGalaxyProgress(time) {
   };
 }
 
-export { settings, getIntro, introEnd, galaxyStart, intro, times, getGalaxyProgress };
+export { settings, getIntro, introEnd, galaxyStart, storyEnd, intro, times, getGalaxyProgress };
 
 // ===== Timeline end =====
 

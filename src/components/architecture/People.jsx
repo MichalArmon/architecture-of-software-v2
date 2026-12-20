@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef, useMemo, useEffect } from "react";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import { settings, times } from "../../animation/portfolioTimeline.js";
+import { settings } from "../../animation/portfolioTimeline.js";
 import { addDissolve } from "../../shaders/peopleDissolveShader.js";
 
 // שני המודלים הקיימים. כל אדם ב-JSON בוחר אחד מהם
@@ -16,17 +16,21 @@ const models = {
 
 const walkingSpeed = 0.8;
 
-// הטווח בין האדם הקרוב ביותר למצלמה לרחוק ביותר, בסוף הפתיחה
+// הטווח בין הנקודה הקרובה ביותר למצלמה שאדם יכול להגיע אליה לבין הרחוקה
 
 function getDepthRange(viewPoint) {
-  const distances = settings.people.map(({ model, position, rotation }) => {
-    const walked = model === "walking" ? times.opening[1] * walkingSpeed : 0;
+  const distances = settings.people.flatMap((person) => {
+    const { position, rotation, walkRadius = 0 } = person;
 
-    return new THREE.Vector3(
-      position[0] + Math.sin(rotation) * walked,
+    // מי שהולך מקיף את מרכז המעגל שלו, ומי שיושב נשאר במקום
+
+    const distance = new THREE.Vector3(
+      position[0] + Math.cos(rotation) * walkRadius,
       position[1],
-      position[2] + Math.cos(rotation) * walked,
+      position[2] - Math.sin(rotation) * walkRadius,
     ).distanceTo(viewPoint);
+
+    return [distance - Math.abs(walkRadius), distance + Math.abs(walkRadius)];
   });
 
   return new THREE.Vector2(Math.min(...distances), Math.max(...distances));
@@ -38,6 +42,7 @@ function Person({
   position,
   rotation = 0,
   walking = false,
+  walkRadius = 3,
   timeOffset = 0,
   material,
   shadowMaterial,
@@ -82,17 +87,22 @@ function Person({
 
     group.current.visible = introRef.current.people > 0;
 
-    // תנועה המסונכרנת עם השעון המרכזי
+    // ההליכה נמשכת גם כשהסיפור מחכה לגלילה
     if (walking && animations.length > 0) {
       // היסט קטן, כדי שההולכים לא יצעדו באותו קצב בדיוק
       mixer.setTime(time + timeOffset);
 
-      // ההליכה נמשכת עד שכל האנשים התמוססו
-      const distance = Math.min(time, times.people[1]) * walkingSpeed;
+      // הליכה במעגל רחב, כדי שאפשר יהיה להמשיך ללכת בלי לצאת מהתמונה.
+      // רדיוס חיובי פונה לצד אחד, ושלילי לצד השני
+      const angle = rotation + (time * walkingSpeed) / walkRadius;
 
-      group.current.position.x = position[0] + Math.sin(rotation) * distance;
+      group.current.position.x =
+        position[0] + walkRadius * (Math.cos(rotation) - Math.cos(angle));
 
-      group.current.position.z = position[2] + Math.cos(rotation) * distance;
+      group.current.position.z =
+        position[2] + walkRadius * (Math.sin(angle) - Math.sin(rotation));
+
+      group.current.rotation.y = angle;
     }
   }, -2);
 
@@ -152,6 +162,7 @@ export function People({ introRef, clockRef }) {
           position={person.position}
           rotation={person.rotation}
           walking={person.model === "walking"}
+          walkRadius={person.walkRadius}
           timeOffset={person.timeOffset}
           material={material}
           shadowMaterial={shadowMaterial}

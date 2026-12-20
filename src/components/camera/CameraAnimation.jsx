@@ -3,148 +3,89 @@ import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 
 import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import settings from "../../presets/galaxy-settings.json" with { type: "json" };
-import { times } from "../../animation/portfolioTimeline.js";
+import { settings, times } from "../../animation/portfolioTimeline.js";
 
-export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
-  // הגדרות תנועת המצלמה הראשונה
+// מבט אחד: איפה המצלמה עומדת, ולאן היא מסתכלת
 
-  const config = settings.cameraAnimation;
+function createView({ position, target }) {
+  return {
+    position: new THREE.Vector3().fromArray(position),
+    target: new THREE.Vector3().fromArray(target),
+  };
+}
 
-  // הגדרות תנועת המצלמה בזמן הגריד
+// התנועות לפי הסדר. כל אחת מתחילה במבט שבו הקודמת הסתיימה,
+// ולכן המצלמה לעולם לא מתנדנדת הלוך וחזור בתוך אותו קטע
 
-  const gridConfig = settings.gridCameraAnimation;
+function createMoves() {
+  const { opening, lines } = settings.cameraViews;
 
-  // מיקום המצלמה השמור
+  const inside = createView(opening);
+  const saved = createView(preset.camera);
+  const above = createView(lines);
 
-  const startPosition = useMemo(
-    () => new THREE.Vector3().fromArray(preset.camera.position),
-    [],
-  );
+  return [
+    { from: inside, to: saved, range: times.opening },
+    { from: saved, to: above, range: times.linesCamera, orbit: true },
+    { from: above, to: saved, range: times.networkCamera, orbit: true },
+  ];
+}
 
-  // מרכז הסיבוב
+const offset = new THREE.Vector3();
+const start = new THREE.Spherical();
+const end = new THREE.Spherical();
 
-  const target = useMemo(
-    () => new THREE.Vector3().fromArray(preset.camera.target),
-    [],
-  );
+// תנועה במסלול מעגלי סביב המבנה, ולא בקו ישר דרכו
 
-  // זווית המצלמה השמורה
+function orbitBetween(position, target, { from, to }, progress) {
+  const { lerp, euclideanModulo } = THREE.MathUtils;
 
-  const startQuaternion = useMemo(
-    () => new THREE.Quaternion().fromArray(preset.camera.quaternion),
-    [],
-  );
+  start.setFromVector3(offset.subVectors(from.position, from.target));
+  end.setFromVector3(offset.subVectors(to.position, to.target));
 
-  // המרחק והכיוון ביחס למרכז הסיבוב
+  // הסיבוב הקצר מבין שני הכיוונים
 
-  const offset = useMemo(
-    () => startPosition.clone().sub(target),
-    [startPosition, target],
-  );
+  const turn =
+    euclideanModulo(end.theta - start.theta + Math.PI, Math.PI * 2) - Math.PI;
 
-  // מבט הפתיחה: קרוב, אל תוך המבנה
+  start.radius = lerp(start.radius, end.radius, progress);
+  start.phi = lerp(start.phi, end.phi, progress);
+  start.theta += turn * progress;
 
-  const openingPosition = useMemo(
-    () => new THREE.Vector3().fromArray(config.startPosition),
-    [config],
-  );
+  position.setFromSpherical(start).add(target);
+}
 
-  const openingTarget = useMemo(
-    () => new THREE.Vector3().fromArray(config.startTarget),
-    [config],
-  );
+export function CameraAnimation({ clockRef, galaxyOnly }) {
+  const moves = useMemo(createMoves, []);
 
-  const lookPoint = useMemo(() => new THREE.Vector3(), []);
-
-  const axis = useMemo(() => new THREE.Vector3(0, 1, 0), []);
-
-  const rotation = useMemo(() => new THREE.Quaternion(), []);
-
-  // ===== Camera animation =====
+  const target = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ camera }) => {
-    const time = clockRef.current;
+    // הגלקסיה לבדה מוצגת מהמבט השמור
 
-    // ===== Stage 1 - Architecture =====
+    const time = galaxyOnly ? Infinity : clockRef.current;
 
-    // smootherstep מתחיל ומסיים לאט יותר, כמו תנועת מצלמה בקולנוע
+    // התנועה האחרונה שכבר התחילה
 
-    const progress = THREE.MathUtils.smootherstep(
-      time,
-      times.opening[0],
-      times.opening[1],
-    );
+    const move = moves.findLast(({ range }) => time >= range[0]) ?? moves[0];
 
-    const amount = config.enabled && !galaxyOnly ? 1 - progress : 0;
+    // smootherstep מתחיל ומסיים לאט, כמו תנועת מצלמה בקולנוע
 
-    // ===== Stage 2 - Grid =====
+    const progress = THREE.MathUtils.smootherstep(time, ...move.range);
 
-    let gridAmount = 0;
+    target.lerpVectors(move.from.target, move.to.target, progress);
 
-    if (gridConfig?.enabled && !galaxyOnly) {
-      // תנועה הדרגתית בזמן המבט הקווי
-
-      const enter = THREE.MathUtils.smoothstep(
-        time,
-        times.whiteGrid[0],
-        times.whiteGrid[1],
+    if (move.orbit) {
+      orbitBetween(camera.position, target, move, progress);
+    } else {
+      camera.position.lerpVectors(
+        move.from.position,
+        move.to.position,
+        progress,
       );
-
-      // חזרה למבט השמור לפני תחילת הגלקסיה
-
-      const exit = THREE.MathUtils.smoothstep(
-        time,
-        times.gold[0],
-        times.gold[1],
-      );
-
-      gridAmount = enter * (1 - exit);
     }
 
-    // ===== Camera rotation =====
-
-    const gridAngle =
-      THREE.MathUtils.degToRad(gridConfig?.angleDegrees ?? 0) * gridAmount;
-
-    rotation.setFromAxisAngle(axis, gridAngle);
-
-    // מיקום המצלמה
-
-    camera.position.copy(offset).applyQuaternion(rotation).add(target);
-
-    // זווית המצלמה
-
-    camera.quaternion.copy(rotation).multiply(startQuaternion);
-
-    // בפתיחה המצלמה נסוגה ממבט הפתיחה אל המבט השמור
-
-    if (amount > 0) {
-      camera.position.lerp(openingPosition, amount);
-      camera.lookAt(lookPoint.lerpVectors(target, openingTarget, amount));
-    }
-
-    // ===== Camera zoom =====
-
-    const gridZoom = THREE.MathUtils.lerp(
-      1,
-      gridConfig?.zoomFactor ?? 1,
-      gridAmount,
-    );
-
-    camera.zoom = preset.camera.zoom * gridZoom;
-
-    camera.updateProjectionMatrix();
-
-    // ===== Stage 3 - Network =====
-
-    const networkZoom = THREE.MathUtils.smoothstep(
-      networkProgress.current,
-      0.65,
-      1,
-    );
-
-    camera.position.lerp(target, networkZoom * settings.network.cameraMove);
+    camera.lookAt(target);
   }, -2);
 
   return null;
