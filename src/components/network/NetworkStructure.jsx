@@ -1,7 +1,7 @@
+import { settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { backgroundVertexShader, backgroundFragmentShader } from "../../shaders/networkBackgroundShaders.js";
 import { networkLineVertexShader, networkLineFragmentShader } from "../../shaders/networkLineShaders.js";
-import { settings } from "../../animation/portfolioTimeline.js";
 
 // ===== NetworkBackground =====
 function NetworkBackground({ uniforms, backgroundMaterial }) {

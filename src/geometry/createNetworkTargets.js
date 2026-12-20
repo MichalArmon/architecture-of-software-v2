@@ -1,5 +1,5 @@
+import { settings } from "../config/portfolioConfig.js";
 import * as THREE from "three";
-import { settings } from "../animation/portfolioTimeline.js";
 
 // ===== createNetworkTargets =====
 function createNetworkTargets(nodeTargets, nodeSizes, random, gaussian, toWorld) {

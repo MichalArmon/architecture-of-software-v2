@@ -1,8 +1,6 @@
 import * as THREE from "three";
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import { useThree, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useRef, useMemo } from "react";
-import { settings } from "../../animation/portfolioTimeline.js";
 import {
   NetworkBackground,
   NetworkLines,
@@ -12,8 +10,6 @@ import { NetworkBokeh, NetworkParticles } from "./NetworkAtmosphere.jsx";
 
 // ===== PavilionNetwork =====
 function PavilionNetwork({ data, progress, clockRef }) {
-  const camera = useThree((state) => state.camera);
-
   const lineMaterial = useRef();
   const particleMaterial = useRef();
   const bokehMaterial = useRef();
@@ -45,22 +41,6 @@ function PavilionNetwork({ data, progress, clockRef }) {
     }),
     [],
   );
-
-  // CAMERA POSITIONS
-
-  const cameraStart = useMemo(
-    () => new THREE.Vector3().fromArray(preset.camera.position),
-    [],
-  );
-
-  const cameraTarget = useMemo(
-    () => new THREE.Vector3().fromArray(preset.camera.target),
-    [],
-  );
-
-  const cameraEnd = useMemo(() => {
-    return cameraStart.clone().lerp(cameraTarget, settings.network.cameraMove);
-  }, [cameraStart, cameraTarget]);
 
   // UPDATE ANIMATION
 

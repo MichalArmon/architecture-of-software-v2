@@ -1,3 +1,5 @@
+import { settings } from "../../config/portfolioConfig.js";
+import { peopleRange } from "../../animation/portfolioTimeline.js";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -25,8 +27,7 @@ function Person({
   const material = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#222222",
-        roughness: 0.8,
+        ...settings.people.material,
         transparent: true,
       }),
     [],
@@ -72,7 +73,7 @@ function Person({
     if (walking && animations.length > 0) {
       mixer.setTime(time);
 
-      const distance = Math.min(time, 4) * 0.8;
+      const distance = Math.min(time, peopleRange[0]) * settings.people.walkingSpeed;
 
       group.current.position.x = position[0] + Math.sin(rotation) * distance;
 
@@ -90,27 +91,14 @@ function Person({
 export function People({ introRef, clockRef }) {
   return (
     <group>
-      {/* האישה ההולכת */}
-
-      <Person
-        path="/models/people/walking-man.glb"
-        scale={0.01}
-        position={[-5, -0.05, -4]}
-        rotation={1.4}
-        walking
-        introRef={introRef}
-        clockRef={clockRef}
-      />
-
-      {/* האדם היושב */}
-
-      <Person
-        path="/models/people/sitting-person.glb"
-        position={[2, -0.05, -5.5]}
-        rotation={-0.9}
-        introRef={introRef}
-        clockRef={clockRef}
-      />
+      {settings.people.models.map((person) => (
+        <Person
+          key={person.path}
+          {...person}
+          introRef={introRef}
+          clockRef={clockRef}
+        />
+      ))}
     </group>
   );
 }

@@ -1,4 +1,4 @@
-import preset from "../presets/pavilion-view.json" with { type: "json" };
+import { preset, settings } from "../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -11,7 +11,6 @@ import {
   getIntro,
   introEnd,
   intro,
-  settings,
   peopleRange,
   getGalaxyProgress,
 } from "../animation/portfolioTimeline.js";
@@ -126,16 +125,14 @@ function PortfolioExperience({
   return (
     <>
       <CameraAnimation
-        clockRef={clockRef}
-        animation={animation}
+        introRef={introRef}
         networkProgress={networkProgress}
         galaxyOnly={galaxyOnly}
       />
       {/* Animated sunlight */}
-      <ArchitectureGodRays clockRef={clockRef} galaxyOnly={galaxyOnly} />
+      <ArchitectureGodRays introRef={introRef} galaxyOnly={galaxyOnly} />
 
       <ArchitectureLighting
-        clockRef={clockRef}
         introRef={introRef}
         galaxyOnly={galaxyOnly}
       />
@@ -144,7 +141,7 @@ function PortfolioExperience({
 
       {!galaxyOnly && (
         <>
-          <Ground ribs={ribs} introRef={introRef} colors={colors} />
+          <Ground ribs={ribs} introRef={introRef} />
 
           <People introRef={introRef} clockRef={clockRef} />
         </>

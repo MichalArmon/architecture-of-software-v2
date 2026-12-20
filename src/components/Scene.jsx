@@ -1,7 +1,7 @@
+import { preset } from "../config/portfolioConfig.js";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Grid } from "@react-three/drei";
 import ParametricPavilion from "./ParametricPavilion";
-import preset from "../presets/pavilion-view.json" with { type: "json" };
 
 function Scene() {
   return (

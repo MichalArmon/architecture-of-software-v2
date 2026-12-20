@@ -1,6 +1,5 @@
+import { preset, settings } from "../config/portfolioConfig.js";
 import * as THREE from "three";
-import preset from "../presets/pavilion-view.json" with { type: "json" };
-import { settings } from "../animation/portfolioTimeline.js";
 import { createInitialDust } from "./createInitialDust.js";
 
 // ===== createInitialGalaxyData =====

@@ -1,12 +1,10 @@
+import { preset, settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { EffectComposer, GodRays } from "@react-three/postprocessing";
 
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import settings from "../../presets/galaxy-settings.json" with { type: "json" };
-
-export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
+export function ArchitectureGodRays({ introRef, galaxyOnly }) {
   // הגדרות קרני השמש מתוך ה-JSON
   const config = settings.godRays;
 
@@ -36,21 +34,11 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
   // Animation
 
   useFrame(() => {
-    // הזמן הנוכחי מתוך השעון המרכזי
-    const time = clockRef.current;
-
-    // זמני תחילת וסיום ההיעלמות מתוך ה-JSON
-    const [start, end] = config.fadeOut;
-
-    // מידת הנראות של קרני השמש בין 0 ל-1
-    const amount =
-      config.enabled && !galaxyOnly
-        ? 1 - THREE.MathUtils.smoothstep(time, start, end)
-        : 0;
+    const amount = galaxyOnly ? 0 : introRef.current.godRays;
 
     // עדכון שקיפות מקור האור
     if (sun) {
-      sun.material.opacity = amount * 0.85;
+      sun.material.opacity = amount * config.sunOpacity;
     }
 
     // עדכון עוצמת קרני השמש
@@ -59,7 +47,7 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
     }
 
     // הפסקת האפקט לחלוטין לאחר סיום ההיעלמות
-    if (active !== amount > 0) {
+    if (active !== (amount > 0)) {
       setActive(amount > 0);
     }
   }, -2);
@@ -77,7 +65,7 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
         <meshBasicMaterial
           color={config.color}
           transparent
-          opacity={0.85}
+          opacity={config.sunOpacity}
           depthWrite={false}
           toneMapped={false}
         />
@@ -90,13 +78,13 @@ export function ArchitectureGodRays({ clockRef, galaxyOnly }) {
           <GodRays
             ref={raysRef}
             sun={sun}
-            samples={50}
-            density={0.96}
-            decay={0.92}
-            weight={3}
+            samples={config.samples}
+            density={config.density}
+            decay={config.decay}
+            weight={config.weight}
             exposure={config.exposure}
-            clampMax={1}
-            blur
+            clampMax={config.clampMax}
+            blur={config.blur}
           />
         </EffectComposer>
       )}

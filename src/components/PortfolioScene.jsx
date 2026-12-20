@@ -1,4 +1,4 @@
-import preset from "../presets/pavilion-view.json" with { type: "json" };
+import { preset } from "../config/portfolioConfig.js";
 import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { intro } from "../animation/portfolioTimeline.js";

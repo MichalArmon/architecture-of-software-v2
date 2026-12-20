@@ -1,8 +1,8 @@
+import { settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
-import { settings } from "../../animation/portfolioTimeline.js";
 
 function LineLayer({
   layer,
@@ -19,7 +19,7 @@ function LineLayer({
   // רוחב גל שינוי הצבע
 
   const waveWidth = THREE.MathUtils.clamp(
-    settings.architectureToGalaxy.colorWave,
+    settings.architecture.colorWave,
     0.05,
     1,
   );

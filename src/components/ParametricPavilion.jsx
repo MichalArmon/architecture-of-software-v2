@@ -1,3 +1,4 @@
+import { preset } from "../config/portfolioConfig.js";
 import * as THREE from "three";
 import { Line, TransformControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
@@ -8,7 +9,6 @@ import PavilionRibs from "./PavilionRibs";
 import PavilionSurface from "./PavilionSurface";
 
 // ייבוא הנתונים השמורים של הביתן
-import preset from "../presets/pavilion-view.json" with { type: "json" };
 
 function ParametricPavilion() {
   const [selectedPoint, setSelectedPoint] = useState(null);

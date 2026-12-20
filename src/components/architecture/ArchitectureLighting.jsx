@@ -1,11 +1,9 @@
+import { preset, settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import settings from "../../presets/galaxy-settings.json" with { type: "json" };
-
-export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
+export function ArchitectureLighting({ introRef, galaxyOnly }) {
   const light = useRef();
 
   // הגדרות תנועת השמש
@@ -35,18 +33,7 @@ export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
     if (!light.current) return;
 
     // הזמן הנוכחי באנימציה המרכזית
-    const time = clockRef.current;
-
-    // התקדמות הדרגתית בין 0 ל-1
-    const progress = THREE.MathUtils.smoothstep(
-      time,
-      sun.startTime,
-      sun.endTime,
-    );
-
-    // החזרת התאורה המקורית בזמן היעלמות הקרקע
-    const amount =
-      sun.enabled && !galaxyOnly ? progress * introRef.current.ground : 0;
+    const amount = galaxyOnly ? 0 : introRef.current.sun;
 
     // שינוי הדרגתי של מיקום השמש
     light.current.position.lerpVectors(startPosition, endPosition, amount);
@@ -69,7 +56,7 @@ export function ArchitectureLighting({ clockRef, introRef, galaxyOnly }) {
       shadow-camera-right={shadows.cameraSize}
       shadow-camera-top={shadows.cameraSize}
       shadow-camera-bottom={-shadows.cameraSize}
-      shadow-camera-far={50}
+      shadow-camera-far={shadows.cameraFar}
       // מניעת פגמים בהצללה
       shadow-normalBias={shadows.normalBias}
     />

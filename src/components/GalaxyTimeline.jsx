@@ -1,6 +1,6 @@
+import { settings } from "../config/portfolioConfig.js";
 import { useState } from "react";
 import { Box, Button, Slider, Stack, Typography } from "@mui/material";
-import settings from "../presets/galaxy-settings.json" with { type: "json" };
 import { getTimelineEnd } from "../animation/portfolioTimeline";
 
 export default function GalaxyTimeline({ manualTimeRef }) {

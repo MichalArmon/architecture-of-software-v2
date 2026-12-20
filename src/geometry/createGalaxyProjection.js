@@ -1,5 +1,5 @@
+import { preset } from "../config/portfolioConfig.js";
 import * as THREE from "three";
-import preset from "../presets/pavilion-view.json" with { type: "json" };
 
 // ===== createGalaxyProjection =====
 function createGalaxyProjection() {

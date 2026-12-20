@@ -1,43 +1,9 @@
-import savedSettings from "../presets/galaxy-settings.json" with { type: "json" };
 import * as THREE from "three";
+import { settings } from "../config/portfolioConfig.js";
 
-// ערכי ברירת מחדל
-// ההגדרות מתוך ה-JSON מקבלות עדיפות
-
-const settings = {
-  ...savedSettings,
-
-  architectureToGalaxy: {
-    people: [4, 4.55],
-
-    ground: [5.75, 8.75],
-
-    solidRibs: [5.75, 8.75],
-
-    glowingLines: [5.75, 8.75],
-
-    lineColor: [9.25, 10.5],
-
-    colorWave: 0.45,
-
-    particles: [9.5, 10.5],
-
-    ...savedSettings.architectureToGalaxy,
-
-    background: {
-      startColor: "#eeeeee",
-      endColor: "#0B1424",
-      startTime: 4.55,
-      endTime: 5.75,
-
-      ...savedSettings.architectureToGalaxy?.background,
-    },
-  },
-};
-
-const intro = settings.architectureToGalaxy;
-
-// חישוב התקדמות הדרגתית בין 0 ל-1
+// כל זמני הפתיחה הם בשניות מתחילת הפורטפוליו.
+const intro = settings.architecture;
+const peopleRange = intro.people;
 
 const smooth = (time, range) =>
   THREE.MathUtils.smoothstep(
@@ -46,49 +12,27 @@ const smooth = (time, range) =>
     Math.max(range[0] + 0.001, range[1]),
   );
 
-// ===== People =====
-
-const peopleRange = intro.people;
-
-// ===== Architecture transformation =====
-
-// הקרקע והפסל מתחילים להשתנות ביחד,
-// לאחר שהאנשים נעלמו
-
-const geometryStart = Math.max(
-  peopleRange[1],
-  intro.ground[0],
-  intro.solidRibs[0],
-  intro.glowingLines[0],
-);
-
-// הקרקע והפסל מסיימים להשתנות ביחד
-
-const geometryEnd = Math.max(
-  geometryStart + 0.1,
-  intro.ground[1],
-  intro.solidRibs[1],
-  intro.glowingLines[1],
-);
-
+// טווח אחד משותף לקרקע, לצלעות ולקווים.
+const geometryStart = Math.max(peopleRange[1], intro.transformation[0]);
+const geometryEnd = Math.max(geometryStart + 0.1, intro.transformation[1]);
 const geometryRange = [geometryStart, geometryEnd];
 
-// ===== Color transformation =====
+// זמן ההשהיה על הגריד קובע גם את טווח תנועת המצלמה.
+const colorStart = geometryEnd + Math.max(0, intro.whiteGridDuration);
+const gridRange = [geometryEnd, colorStart];
+const colorRange = [
+  colorStart,
+  colorStart + Math.max(0.1, intro.goldTransitionDuration),
+];
 
-// שינוי הצבע מתחיל רק לאחר סיום
-// הטרנספורמציה האדריכלית
-
-const colorStart = Math.max(geometryEnd, intro.lineColor[0]);
-
-const colorRange = [colorStart, Math.max(colorStart + 0.1, intro.lineColor[1])];
-
-// ===== Particles =====
-
-const dustStart = Math.max(geometryEnd, intro.particles[0]);
-
-const dustRange = [dustStart, Math.max(dustStart + 0.1, intro.particles[1])];
-
-// ===== End of architecture animation =====
+const dustStart = Math.max(
+  geometryEnd,
+  colorStart + intro.particlesAfterGoldStart[0],
+);
+const dustRange = [
+  dustStart,
+  Math.max(dustStart + 0.1, colorStart + intro.particlesAfterGoldStart[1]),
+];
 
 const introEnd = Math.max(
   geometryEnd,
@@ -97,57 +41,51 @@ const introEnd = Math.max(
   intro.background.endTime,
 );
 
-// ===== Architecture progress =====
-
+// כל התקדמות האנימציות האדריכליות מחושבת כאן.
 function getIntro(time) {
-  // התקדמות משותפת לקרקע ולפסל
-
   const transformation = smooth(time, geometryRange);
+  const ground = 1 - transformation;
+
+  const openingCamera = settings.cameraAnimation;
+  const gridCamera = settings.gridCameraAnimation;
+  const sun = settings.sunAnimation;
+  const rays = settings.godRays;
+
+  const enterGrid = intro.whiteGridDuration > 0
+    ? smooth(time, gridRange)
+    : (time >= geometryEnd ? 1 : 0);
+  const exitGrid = gridCamera.returnToSavedView
+    ? smooth(time, [colorStart, introEnd])
+    : 0;
 
   return {
-    // היעלמות האנשים
-
     people: 1 - smooth(time, peopleRange),
-
-    // מצב הטרנספורמציה של הקרקע
-
-    ground: 1 - transformation,
-
-    // שינוי צבע הרקע
-
+    ground,
     background: smooth(time, [
       intro.background.startTime,
       intro.background.endTime,
     ]),
-
-    // חשיפת הגיאומטריה מתחת לקרקע
-    // במהלך הטרנספורמציה
-
-    revealBelow: smooth(transformation, [0.6, 1]),
-
-    // שינוי צורת הפסל והקרקע
-
+    revealBelow: smooth(transformation, intro.revealBelowRange),
     shrink: transformation,
-
-    // חיבור הצלעות לקווים בסוף ההצטמצמות
-
-    handoff: smooth(transformation, [0.78, 1]),
-
-    // שינוי צבע הקווים והעלמת הגריד
-
+    handoff: smooth(transformation, intro.handoffRange),
     color: smooth(time, colorRange),
-
-    // הופעת חלקיקי הגלקסיה
-
     particles: smooth(time, dustRange),
+
+    // המצלמה והתאורה מקבלות ערכים מהשעון המרכזי.
+    openingCamera: openingCamera.enabled
+      ? 1 - smooth(time, [openingCamera.startTime, openingCamera.endTime])
+      : 0,
+    gridCamera: gridCamera.enabled ? enterGrid * (1 - exitGrid) : 0,
+    sun: sun.enabled
+      ? smooth(time, [sun.startTime, sun.endTime]) * ground
+      : 0,
+    godRays: rays.enabled ? 1 - smooth(time, rays.fadeOut) : 0,
   };
 }
 
-// ===== Galaxy progress =====
-
+// הזמנים של שלב הנתונים והרשת יחסיים לסיום הפתיחה.
 function getGalaxyProgress(time) {
   const t = settings.timeline;
-
   return {
     fade: smooth(time, t.initialFade),
     morph: smooth(time, t.galaxyMorph),
@@ -155,14 +93,15 @@ function getGalaxyProgress(time) {
   };
 }
 
-export { settings, getIntro, introEnd, intro, peopleRange, getGalaxyProgress };
-
-// ===== Timeline end =====
-
-export function getTimelineEnd(timeline = settings.timeline) {
+function getTimelineEnd(timeline = settings.timeline) {
   return Math.max(
     timeline.initialFade[1],
     timeline.galaxyMorph[1],
     timeline.networkMorph[1],
   );
 }
+
+export {
+  getIntro, introEnd, intro, peopleRange, getGalaxyProgress, getTimelineEnd,
+  geometryRange, gridRange, colorRange, dustRange,
+};

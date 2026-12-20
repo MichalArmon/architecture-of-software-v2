@@ -1,7 +1,7 @@
+import { settings } from "../../config/portfolioConfig.js";
 import { useMemo, useEffect } from "react";
 import { createGlowTexture } from "../../geometry/createGlowTexture.js";
 import { createInitialGalaxyData } from "../../geometry/createInitialGalaxyData.js";
-import { settings } from "../../animation/portfolioTimeline.js";
 import { SolidRibLayer } from "../architecture/SolidRibLayer.jsx";
 import { LineLayer } from "./LineLayer.jsx";
 import { ParticleLayer } from "./ParticleLayer.jsx";

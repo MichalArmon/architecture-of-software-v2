@@ -1,7 +1,7 @@
+import { settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useRef, useMemo, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
-import { settings } from "../../animation/portfolioTimeline.js";
 
 function Ground({ ribs, introRef }) {
   const mesh = useRef();

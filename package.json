@@ -11,7 +11,8 @@
     "build": "vite build",
     "lint": "oxlint src",
     "preview": "vite preview",
-    "galaxy:manual": "vite --open \"/?galaxy=1&manual=1\""
+    "galaxy:manual": "vite --open \"/?galaxy=1&manual=1\"",
+    "test": "node --test"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

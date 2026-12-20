@@ -1,9 +1,8 @@
+import { ribColor, settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
 import { useRef, useMemo, useEffect } from "react";
 import { createThinRibGeometry } from "../../geometry/createThinRibGeometry.js";
 import { useFrame } from "@react-three/fiber";
-import { settings } from "../../animation/portfolioTimeline.js";
 
 function SolidRibLayer({ ribs, introRef, clipPlane }) {
   const meshes = useRef([]);
@@ -19,8 +18,8 @@ function SolidRibLayer({ ribs, introRef, clipPlane }) {
 
   // הצבע המקורי של הפסל
   const originalColor = useMemo(
-    () => new THREE.Color(style.color ?? preset.pavilion.ribColor),
-    [style.color],
+    () => new THREE.Color(ribColor),
+    [],
   );
 
   // הצבע שאליו הצלעות משתנות
@@ -59,7 +58,7 @@ function SolidRibLayer({ ribs, introRef, clipPlane }) {
       material.clearcoat = style.clearcoat * (1 - shrink);
 
       // הצלעות מתחילות לזהור
-      material.emissive.copy(white).multiplyScalar(shrink * 0.2);
+      material.emissive.copy(white).multiplyScalar(shrink * style.emissiveStrength);
 
       // מעבר הדרגתי מהצלעות לקווי הגלקסיה
       material.opacity = 1 - handoff;

@@ -1,5 +1,5 @@
+import { settings } from "../config/portfolioConfig.js";
 import * as THREE from "three";
-import { settings } from "../animation/portfolioTimeline.js";
 
 // ===== createInitialDust =====
 function createInitialDust(ribs, random, gaussian, center, orientation) {

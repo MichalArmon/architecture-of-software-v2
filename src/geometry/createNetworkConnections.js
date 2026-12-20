@@ -1,4 +1,4 @@
-import { settings } from "../animation/portfolioTimeline.js";
+import { settings } from "../config/portfolioConfig.js";
 
 // ===== createNetworkConnections =====
 function createNetworkConnections(selectedNodes, random) {

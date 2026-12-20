@@ -1,12 +1,9 @@
+import { preset, settings } from "../../config/portfolioConfig.js";
 import * as THREE from "three";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 
-import preset from "../../presets/pavilion-view.json" with { type: "json" };
-import settings from "../../presets/galaxy-settings.json" with { type: "json" };
-import { introEnd } from "../../animation/portfolioTimeline.js";
-
-export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
+export function CameraAnimation({ introRef, networkProgress, galaxyOnly }) {
   // הגדרות תנועת המצלמה הראשונה
 
   const config = settings.cameraAnimation;
@@ -50,41 +47,9 @@ export function CameraAnimation({ clockRef, networkProgress, galaxyOnly }) {
   // ===== Camera animation =====
 
   useFrame(({ camera }) => {
-    const time = clockRef.current;
-
-    // ===== Stage 1 - Architecture =====
-
-    const progress = THREE.MathUtils.smoothstep(
-      time,
-      config.startTime,
-      config.endTime,
-    );
-
-    const amount = config.enabled && !galaxyOnly ? 1 - progress : 0;
-
-    // ===== Stage 2 - Grid =====
-
-    let gridAmount = 0;
-
-    if (gridConfig?.enabled && !galaxyOnly) {
-      // תנועה הדרגתית בזמן המבט הקווי
-
-      const enter = THREE.MathUtils.smoothstep(
-        time,
-        gridConfig.startTime,
-        gridConfig.endTime,
-      );
-
-      // חזרה למבט השמור לפני תחילת הגלקסיה
-
-      const exit = THREE.MathUtils.smoothstep(
-        time,
-        gridConfig.endTime,
-        Math.max(gridConfig.endTime + 0.001, introEnd),
-      );
-
-      gridAmount = enter * (1 - exit);
-    }
+    const { openingCamera, gridCamera } = introRef.current;
+    const amount = galaxyOnly ? 0 : openingCamera;
+    const gridAmount = galaxyOnly ? 0 : gridCamera;
 
     // ===== Camera rotation =====
 
