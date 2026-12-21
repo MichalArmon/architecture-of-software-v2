@@ -20,7 +20,11 @@ function StoryOverlay({ overlayRef }) {
         overflow: "hidden",
         pointerEvents: "none",
         color: "#232323",
-        "&[data-night='true']": { color: "#F3E6CC" },
+        // על הרקע הכהה: הילה כהה ורכה סביב האותיות, כדי שיקראו גם מעל הקווים
+        "&[data-night='true']": {
+          color: "#F3E6CC",
+          textShadow: `0 0 8px ${endColor}, 0 0 18px ${endColor}`,
+        },
 
         // במסך צר הטקסט נמצא מעל המבנה, ולכן יש מאחוריו מעבר רך לצבע הרקע
 

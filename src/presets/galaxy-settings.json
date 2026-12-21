@@ -13,7 +13,10 @@
     {
       "label": "Architect → Developer",
       "title": "Michal Armon",
-      "body": "Designing spaces. Building experiences.",
+      "lines": [
+        "Designing spaces. Building experiences.",
+        "This portfolio follows one way of thinking, from a building you can walk through to software you can use."
+      ],
       "side": "right",
       "top": "9vh",
       "width": 420
@@ -21,7 +24,11 @@
     {
       "label": "01",
       "title": "Space",
-      "body": "It begins with a place that people can walk through.",
+      "lines": [
+        "It begins with a place that people can walk through.",
+        "For ten years I designed buildings and cities: light, movement, and the way people use a space.",
+        "Every line answered a need."
+      ],
       "side": "left",
       "top": "26vh",
       "width": 420
@@ -29,15 +36,22 @@
     {
       "label": "02",
       "title": "Geometry",
-      "body": "Beneath every structure there are lines, and the relationships between them.",
+      "lines": [
+        "Beneath every structure there are lines, and the relationships between them.",
+        "This pavilion is parametric. A few rules generate the whole form.",
+        "Change a rule, and everything follows."
+      ],
       "side": "left",
-      "top": "9vh",
-      "width": 250
+      "top": "60vh",
+      "width": 380
     },
     {
       "label": "03",
       "title": "Data",
-      "body": "The relationships stay. The form becomes information.",
+      "lines": [
+        "The relationships stay. The form becomes information.",
+        "The same ribs now move as data, the material of the web."
+      ],
       "side": "left",
       "top": "26vh",
       "width": 320
@@ -45,7 +59,11 @@
     {
       "label": "04",
       "title": "Systems",
-      "body": "The same way of thinking, now building software. Choose a node to open a project.",
+      "lines": [
+        "The same way of thinking, now building software.",
+        "Design, front-end and back-end, planned as one system.",
+        "Choose a node to open a project. Drag to look around."
+      ],
       "side": "left",
       "top": "26vh",
       "width": 320

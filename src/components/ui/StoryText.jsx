@@ -4,16 +4,16 @@ import { settings } from "../../animation/portfolioTimeline.js";
 // הטקסטים שמעל האנימציה. התוכן והמיקום של כל טקסט מגיעים מ-storyText ב-JSON.
 // השכבה שמסביב (StoryOverlay) יודעת איזה טקסט פעיל עכשיו
 
-// כל שורה נכנסת קצת אחרי הקודמת
+// כל שורה נכנסת קצת אחרי הקודמת. shown היא השקיפות כשהשורה מוצגת
 
-function getLineStyle(index, delay) {
+function getLineStyle(index, delay, shown = 1) {
   return {
     opacity: 0,
     transform: "translateY(14px)",
     transition: "opacity 0.5s, transform 0.5s",
 
     [`[data-text="${index}"] &`]: {
-      opacity: 1,
+      opacity: shown,
       transform: "none",
       transition: `opacity 1s ${delay}s, transform 1.2s ${delay}s`,
     },
@@ -60,16 +60,24 @@ function StoryText({ text, index }) {
         {text.title}
       </Typography>
 
-      <Typography
-        sx={{
-          ...getLineStyle(index, 0.55),
-          maxWidth: 300,
-          fontSize: 16,
-          lineHeight: 1.6,
-        }}
-      >
-        {text.body}
-      </Typography>
+      {/* כמה שורות קצרות, כל אחת נכנסת אחרי הקודמת. הראשונה בולטת יותר.
+          בטלפון רק השורה הראשונה, כדי שהטקסט לא יסתיר את הסצנה */}
+
+      {text.lines.map((line, lineIndex) => (
+        <Typography
+          key={line}
+          sx={{
+            ...getLineStyle(index, 0.55 + lineIndex * 0.35, lineIndex === 0 ? 1 : 0.8),
+            display: { xs: lineIndex === 0 ? "block" : "none", md: "block" },
+            maxWidth: 320,
+            mt: lineIndex === 0 ? 0 : 1.25,
+            fontSize: lineIndex === 0 ? 16 : 14,
+            lineHeight: 1.6,
+          }}
+        >
+          {line}
+        </Typography>
+      ))}
     </Box>
   );
 }
