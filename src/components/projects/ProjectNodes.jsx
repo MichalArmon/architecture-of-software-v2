@@ -10,32 +10,39 @@ const projects = groups.flatMap((group) => group.projects);
 
 // הכדורים ברשת שהם קישורים: לחיצה גוללת אל הכרטיס של הפרויקט
 
-function ProjectNodes({ sphereTargets, networkProgress }) {
+function ProjectNodes({ sphereTargets, networkProgress, hoveredSphereRef }) {
   const size = useThree((state) => state.size);
 
   // הקישורים פעילים רק כשהרשת כמעט הושלמה
 
   const [isReady, setIsReady] = useState(false);
 
-  const positions = useMemo(
+  const picked = useMemo(
     () => pickProjectSpheres(sphereTargets, projects.length, size),
     [sphereTargets, size],
   );
 
   useFrame(() => setIsReady(networkProgress.current > 0.97));
 
-  return positions.map((position, index) => (
+  // מספר הכדור שהעכבר עליו. useSphereLift קורא אותו ומוציא את הכוכב אל המבקר.
+  // הכוכב זז בקו ישר אל המצלמה, ולכן על המסך הוא נשאר מתחת לשם
+
+  const setHovered = (sphere) => (hoveredSphereRef.current = sphere);
+
+  return picked.map(({ position, sphere }, index) => (
     <Html key={projects[index].id} position={position} zIndexRange={[2, 1]}>
       <ProjectLink
         project={projects[index]}
         isReady={isReady}
         delay={index * 0.08}
+        onEnter={() => setHovered(sphere)}
+        onLeave={() => setHovered(-1)}
       />
     </Html>
   ));
 }
 
-function ProjectLink({ project, isReady, delay }) {
+function ProjectLink({ project, isReady, delay, onEnter, onLeave }) {
   function openProject(event) {
     event.preventDefault();
 
@@ -49,6 +56,10 @@ function ProjectLink({ project, isReady, delay }) {
       component="a"
       href={`#${project.id}`}
       onClick={openProject}
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
+      onFocus={onEnter}
+      onBlur={onLeave}
       sx={{
         // הנקודה (0, 0) היא מרכז הכדור, והטבעת ממורכזת עליו
         position: "absolute",
@@ -68,7 +79,7 @@ function ProjectLink({ project, isReady, delay }) {
         transition: `opacity 0.6s ${isReady ? delay : 0}s, visibility 0.6s`,
         "&:hover, &:focus-visible": { color: "#FFC875" },
         "&:hover .ring, &:focus-visible .ring": {
-          transform: "scale(1.35)",
+          transform: "scale(1.6)",
           bgcolor: "rgba(255, 200, 117, 0.25)",
         },
       }}

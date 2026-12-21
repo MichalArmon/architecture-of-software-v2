@@ -25,6 +25,8 @@ export default function PortfolioScene({ manualTimeRef, storyRef, overlayRef }) 
       shadows="variance"
       // הסצנה דבוקה למסך, ולכן אין צורך למדוד אותה מחדש בכל גלילה
       resize={{ scroll: false }}
+      // גרירה אופקית מסובבת את הרשת, ותנועה אנכית ממשיכה לגלול
+      style={{ touchAction: "pan-y" }}
       camera={{
         position: preset.camera.position,
         fov: preset.camera.fov,

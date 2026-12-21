@@ -9,8 +9,10 @@ import {
 } from "./NetworkStructure.jsx";
 import { NetworkBokeh, NetworkParticles } from "./NetworkAtmosphere.jsx";
 
+const spheres = settings.network.spheres;
+
 // ===== PavilionNetwork =====
-function PavilionNetwork({ data, progress, clockRef }) {
+function PavilionNetwork({ data, progress, clockRef, lift }) {
   const camera = useThree((state) => state.camera);
 
   const particleMaterial = useRef();
@@ -21,6 +23,8 @@ function PavilionNetwork({ data, progress, clockRef }) {
   const sphereMaterial = useRef();
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  const tint = useMemo(() => new THREE.Color(), []);
 
   const uniforms = useMemo(
     () => ({
@@ -106,12 +110,29 @@ function PavilionNetwork({ data, progress, clockRef }) {
           ),
         );
 
-        dummy.scale.setScalar(data.sphereSizes[i] * sphereProgress);
+        // הכוכב שהעכבר עליו יוצא אל המבקר (useSphereLift), גדל, פועם ומתבהר
+
+        const { sphere, amount } = lift.state.current;
+        const hover = i === sphere ? amount : 0;
+
+        if (hover > 0) dummy.position.add(lift.offset);
+
+        const size = data.sphereSizes[i];
+        const pulse = 1 + 0.08 * hover * Math.sin(t * 5);
+        const radius = THREE.MathUtils.lerp(size, Math.max(size, spheres.hoverRadius), hover);
+
+        dummy.scale.setScalar(radius * pulse * sphereProgress);
         dummy.updateMatrix();
         spheresRef.current.setMatrixAt(i, dummy.matrix);
+
+        tint.setScalar(THREE.MathUtils.lerp(1, spheres.hoverBrightness, hover));
+        spheresRef.current.setColorAt(i, tint);
       }
 
       spheresRef.current.instanceMatrix.needsUpdate = true;
+      if (spheresRef.current.instanceColor) {
+        spheresRef.current.instanceColor.needsUpdate = true;
+      }
     }
   });
 

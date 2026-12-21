@@ -23,7 +23,7 @@ const triangles = new Uint16Array([0, 1, 2, 2, 1, 3]);
 
 // אותם 18 קווים לאורך כל הסיפור: גריד ← צלעות ← גלקסיה ← חיבורי הרשת
 
-function StoryLines({ ribs, trails, introRef, animation, networkProgress }) {
+function StoryLines({ ribs, trails, introRef, animation, networkProgress, lift }) {
   const mesh = useRef();
 
   const data = useMemo(() => createStoryLines(ribs, trails), [ribs, trails]);
@@ -46,8 +46,11 @@ function StoryLines({ ribs, trails, introRef, animation, networkProgress }) {
       },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uPixelRatio: { value: 1 },
+      // אותם וקטורים של useSphereLift: השיידר רואה כל שינוי בלי העתקה
+      uLiftNode: { value: lift.node },
+      uLiftOffset: { value: lift.offset },
     };
-  }, [ribs]);
+  }, [ribs, lift]);
 
   useFrame(({ gl }) => {
     if (!mesh.current) return;

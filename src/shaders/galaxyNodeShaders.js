@@ -9,6 +9,11 @@ const nodeVertexShader = `
   uniform float uOpacity;
   uniform float uNetwork;
 
+  // הכוכב שיוצא מהרשת (useSphereLift)
+
+  uniform vec3 uLiftNode;
+  uniform vec3 uLiftOffset;
+
   attribute vec3 aTarget;
   attribute vec3 aNetworkTarget;
   attribute vec3 aColor;
@@ -21,7 +26,10 @@ const nodeVertexShader = `
   void main() {
     vec3 p = mix(position, aTarget, uMorph);
 
-    p = mix(p, aNetworkTarget, uNetwork);
+    vec3 network = aNetworkTarget
+      + uLiftOffset * (1.0 - step(0.001, distance(aNetworkTarget, uLiftNode)));
+
+    p = mix(p, network, uNetwork);
 
     p.y += sin(uMorph * 3.14159) * 1.5;
 

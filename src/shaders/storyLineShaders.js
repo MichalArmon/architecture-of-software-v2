@@ -12,6 +12,11 @@ const storyLineVertexShader = `
   uniform float uPixelRatio;
   uniform float uGlowSize;
 
+  // הכוכב שיוצא מהרשת (useSphereLift): איפה הוא היה, וכמה הוא זז
+
+  uniform vec3 uLiftNode;
+  uniform vec3 uLiftOffset;
+
   // המקום בתוך הפס: x = צד (מינוס 1 עד 1), y = תחילת המקטע או סופו
 
   attribute vec2 aCorner;
@@ -35,6 +40,10 @@ const storyLineVertexShader = `
   // אותה תנועה של הנקודות הזוהרות ב-galaxyNodeShaders
 
   vec3 travel(vec3 line, vec3 galaxy, vec3 network) {
+    // קצה שיושב על הכוכב שיצא זז איתו, והקו נמתח כמו גומייה
+
+    network += uLiftOffset * (1.0 - step(0.001, distance(network, uLiftNode)));
+
     vec3 p = mix(mix(line, galaxy, uMorph), network, vNetwork);
 
     p.y += sin(uMorph * 3.14159) * 1.5;

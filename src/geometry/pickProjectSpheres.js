@@ -33,7 +33,7 @@ function pickProjectSpheres(sphereTargets, count, { width, height }) {
     // רק כדורים שיש מימינם מקום לשם
 
     if (x > 24 && x < width - labelWidth + 40) {
-      candidates.push({ position: position.toArray(), x, y });
+      candidates.push({ position: position.toArray(), sphere: i / 3, x, y });
     }
   }
 
@@ -54,9 +54,12 @@ function pickProjectSpheres(sphereTargets, count, { width, height }) {
     picked.push(...candidates.splice(gaps.indexOf(Math.max(...gaps)), 1));
   }
 
-  // מלמעלה למטה, כדי שהסדר יהיה כמו ברשימת הפרויקטים
+  // מלמעלה למטה, כדי שהסדר יהיה כמו ברשימת הפרויקטים.
+  // sphere הוא מספר הכדור ברשת, כדי שאפשר יהיה להגדיל אותו
 
-  return picked.sort((a, b) => a.y - b.y).map(({ position }) => position);
+  return picked
+    .sort((a, b) => a.y - b.y)
+    .map(({ position, sphere }) => ({ position, sphere }));
 }
 
 export { pickProjectSpheres };

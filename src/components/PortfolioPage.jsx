@@ -6,8 +6,9 @@ import { useStepScroll } from "../animation/useStepScroll.js";
 import PortfolioScene from "./PortfolioScene.jsx";
 import { StoryOverlay } from "./ui/StoryOverlay.jsx";
 import { ProjectsSection } from "./projects/ProjectsSection.jsx";
+import { AboutSection } from "./about/AboutSection.jsx";
 
-// מבנה הדף: סיפור תלת-ממדי בארבע גלילות, ומתחתיו הפרויקטים
+// מבנה הדף: סיפור תלת-ממדי בארבע גלילות, ומתחתיו הפרויקטים וה-About
 
 function PortfolioPage() {
   const storyRef = useRef();
@@ -51,6 +52,8 @@ function PortfolioPage() {
       </Box>
 
       <ProjectsSection />
+
+      <AboutSection />
     </main>
   );
 }

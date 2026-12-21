@@ -100,18 +100,29 @@
   "network": {
     "width": 9.5,
     "height": 6,
-    "depth": 4,
+    "depth": 12,
     "minNodeSpacing": 1.45,
     "maxNodes": 90,
     "maxDegree": 5,
     "bokehParticles": 350,
     "cameraMove": 0.0001,
+    "spin": {
+      "dragSpeed": 0.006,
+      "idleSpeed": 0.06,
+      "inertia": 2.5,
+      "returnSpeed": 3
+    },
     "spheres": {
       "color": "#E8B64F",
       "emissive": "#A85D10",
       "emissiveIntensity": 0.35,
       "shininess": 90,
-      "specular": "#FFF1CC"
+      "specular": "#FFF1CC",
+      "hoverRadius": 0.4,
+      "liftDistance": 10,
+      "haloSize": 3,
+      "hoverBrightness": 1.8,
+      "hoverSpeed": 8
     }
   },
   "architectureToGalaxy": {

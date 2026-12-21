@@ -8,6 +8,9 @@ import { StoryLines } from "./StoryLines.jsx";
 import { GalaxyNodes } from "./GalaxyNodes.jsx";
 import { ProjectNodes } from "../projects/ProjectNodes.jsx";
 import { PavilionNetwork } from "../network/PavilionNetwork.jsx";
+import { NetworkSpin } from "../network/NetworkSpin.jsx";
+import { SphereHalo } from "../network/SphereHalo.jsx";
+import { useSphereLift } from "../../animation/useSphereLift.js";
 
 // ===== PavilionGalaxyFinal =====
 function PavilionGalaxyFinal({
@@ -21,6 +24,29 @@ function PavilionGalaxyFinal({
   const nodeMaterialRef = useRef();
   const lineMaterialRef = useRef();
 
+  // הכדור שהעכבר מרחף עליו (-1: אף אחד). ProjectNodes כותב, useSphereLift קורא
+
+  const hoveredSphereRef = useRef(-1);
+
+  // נקודה ריקה בתוך הרשת המסתובבת, כדי לדעת איפה המצלמה ביחס לרשת
+
+  const anchorRef = useRef();
+  const data = useMemo(() => createFinalGalaxyData(ribs), [ribs]);
+  // GENERATE STAGE 3 NETWORK
+
+  const networkData = useMemo(() => {
+    return createNetworkData(data.nodeTargets, data.nodeSizes, ribs.length);
+  }, [data, ribs]);
+
+  // הכוכב שיוצא מהרשת לכיוון המבקר
+
+  const lift = useSphereLift({
+    hoveredSphereRef,
+    networkProgress,
+    sphereTargets: networkData.sphereTargets,
+    anchorRef,
+  });
+
   // Shared uniforms
 
   const uniforms = useMemo(
@@ -31,15 +57,11 @@ function PavilionGalaxyFinal({
       uNetwork: { value: 0 },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uPixelRatio: { value: 1 },
+      uLiftNode: { value: lift.node },
+      uLiftOffset: { value: lift.offset },
     }),
-    [],
+    [lift],
   );
-  const data = useMemo(() => createFinalGalaxyData(ribs), [ribs]);
-  // GENERATE STAGE 3 NETWORK
-
-  const networkData = useMemo(() => {
-    return createNetworkData(data.nodeTargets, data.nodeSizes, ribs.length);
-  }, [data, ribs]);
 
   // UPDATE ANIMATION UNIFORMS
 
@@ -72,8 +94,13 @@ function PavilionGalaxyFinal({
       material.uniforms.uNetwork.value = network;
     });
   }, -1);
+  // NetworkSpin מסובב הכל יחד בשלב Systems. בשלבים הקודמים הזווית היא 0
+
   return (
-    <group>
+    <NetworkSpin
+      networkProgress={networkProgress}
+      hoveredSphereRef={hoveredSphereRef}
+    >
       <GalaxyCurves data={data} uniforms={uniforms} lineMaterialRef={lineMaterialRef} />
       <StoryLines
         ribs={ribs}
@@ -81,14 +108,23 @@ function PavilionGalaxyFinal({
         introRef={introRef}
         animation={animation}
         networkProgress={networkProgress}
+        lift={lift}
       />
       <GalaxyNodes data={data} networkData={networkData} uniforms={uniforms} nodeMaterialRef={nodeMaterialRef} />
       <ProjectNodes
         sphereTargets={networkData.sphereTargets}
         networkProgress={networkProgress}
+        hoveredSphereRef={hoveredSphereRef}
       />
-      <PavilionNetwork data={networkData} progress={networkProgress} clockRef={clockRef} />
-    </group>
+      <PavilionNetwork
+        data={networkData}
+        progress={networkProgress}
+        clockRef={clockRef}
+        lift={lift}
+      />
+      <SphereHalo lift={lift} clockRef={clockRef} />
+      <group ref={anchorRef} />
+    </NetworkSpin>
   );
 }
 

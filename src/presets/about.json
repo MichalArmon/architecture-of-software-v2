@@ -1,0 +1,28 @@
+{
+  "title": "Hi, I'm Michal.",
+  "lead": "Former architect. Developer today.",
+  "paragraphs": [
+    "For more than ten years I designed buildings and cities. I came to code out of curiosity, and stayed because I found in it what I always loved about architecture: solving problems, thinking in systems, and getting every detail right.",
+    "Today I build websites and web apps that join a designer's eye with careful engineering: accessible, responsive and interactive interfaces made for people. This site is one example. The pavilion you walked through is generated from code, and its lines became the network that leads to my work.",
+    "When I'm not at the screen, I'm running, traveling, or looking at the world as if it were a wireframe."
+  ],
+  "image": {
+    "src": "/images/about/michal.jpg",
+    "alt": "Michal Armon",
+    "focus": "72% 35%"
+  },
+  "skills": [
+    {
+      "title": "Space",
+      "items": ["Architecture", "Urban planning", "Parametric design", "Photoshop", "Illustrator", "After Effects"]
+    },
+    {
+      "title": "Geometry",
+      "items": ["Three.js", "React Three Fiber", "GLSL shaders", "Motion", "CSS animations"]
+    },
+    {
+      "title": "Systems",
+      "items": ["JavaScript", "React", "MUI", "Node.js", "Express", "MongoDB", "PostgreSQL", "Python", "Django REST", "AI integration"]
+    }
+  ]
+}
