@@ -17,8 +17,8 @@ function PavilionGalaxyInitial({
   const texture = useMemo(createGlowTexture, []);
   useEffect(() => () => texture.dispose(), [texture]);
   const data = useMemo(() => createInitialGalaxyData(ribs), [ribs]);
-  const style = settings.initial.lines,
-    particles = settings.initial.particles;
+  const style = settings.initial.lines;
+  const particles = settings.initial.particles;
   // הקווים העדינים בין הצלעות. את הצלעות עצמן מצייר StoryLines
   const lines = [
     [data.transverseLines, style.blue],

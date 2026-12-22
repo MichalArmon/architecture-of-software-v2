@@ -53,6 +53,14 @@ function useStepScroll(storyRef, overlayRef) {
       const nextStop = Math.round(window.scrollY / screenHeight) + direction;
 
       window.scrollTo({ top: nextStop * screenHeight, behavior: "smooth" });
+
+      // הסיפור יוצא לדרך כבר עכשיו (getStopIndex), לא רק כשהדף מגיע לחצי הדרך.
+      // בתחנה האחרונה הגלילה ממשיכה אל הפרויקטים, ולכן אין שם יעד לסיפור
+
+      if (nextStop >= 0 && nextStop < storyStops.length) {
+        storyRef.current.dataset.target = nextStop;
+        storyRef.current.dataset.targetTime = performance.now();
+      }
     }
 
     // passive: false מאפשר לעצור את הגלילה הרגילה של הדפדפן

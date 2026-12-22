@@ -15,18 +15,39 @@ const storyStops = [0, times.opening[1], galaxyStart, galaxyReady, storyEnd];
 
 const { playbackSpeed, catchUpSpeed } = settings.scroll;
 
-// באיזו תחנה הדף עומד עכשיו. כל תחנה תופסת גובה של מסך אחד
+// כמה זמן (באלפיות שנייה) תחנה שהגלגלת ביקשה תקפה, עד שהדף מגיע אליה
+
+const wheelTargetLife = 1500;
+
+// באיזו תחנה הדף עומד עכשיו. כל תחנה תופסת גובה של מסך אחד.
+// אחרי גלילה בגלגלת, useStepScroll רושם את התחנה הבאה ב-data-target,
+// והסיפור יוצא לדרך מיד, בלי לחכות שהדף יגלול עד חצי הדרך
 
 function getStopIndex(storyElement) {
   const { top, height } = storyElement.getBoundingClientRect();
 
   const screenHeight = height / storyStops.length;
 
-  return THREE.MathUtils.clamp(
+  const scrolledStop = THREE.MathUtils.clamp(
     Math.round(-top / screenHeight),
     0,
     storyStops.length - 1,
   );
+
+  const { target, targetTime } = storyElement.dataset;
+
+  const isTargetFresh =
+    target !== undefined && performance.now() - targetTime < wheelTargetLife;
+
+  // הדף הגיע לתחנה, או שהבקשה ישנה מדי: חוזרים למיקום הגלילה
+
+  if (!isTargetFresh || Number(target) === scrolledStop) {
+    delete storyElement.dataset.target;
+
+    return scrolledStop;
+  }
+
+  return Number(target);
 }
 
 // מקדמת את הזמן לעבר התחנה, ועוצרת בדיוק עליה
