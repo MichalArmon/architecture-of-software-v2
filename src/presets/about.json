@@ -19,7 +19,7 @@
   "link": {
     "text": "Curious what I build?",
     "label": "See my projects",
-    "href": "#projects"
+    "section": "projects"
   },
   "image": {
     "src": "/images/about/michal-portrait.jpg",

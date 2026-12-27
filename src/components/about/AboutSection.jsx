@@ -1,5 +1,6 @@
 import { Box, Link, Typography } from "@mui/material";
 import about from "../../presets/about.json" with { type: "json" };
+import { scrollToSection } from "../../animation/scrollToSection.js";
 import { AboutPortrait } from "./AboutPortrait.jsx";
 import { GoldWave } from "./GoldWave.jsx";
 
@@ -80,7 +81,13 @@ function AboutSection() {
 
           <Typography sx={{ gridArea: "link", ...smallText, textAlign: { md: "center" } }}>
             {link.text}{" "}
-            <Link href={link.href} underline="hover" sx={{ color: gold, fontWeight: 700 }}>
+            <Link
+              component="button"
+              type="button"
+              onClick={() => scrollToSection(link.section)}
+              underline="hover"
+              sx={{ color: gold, font: "inherit", fontWeight: 700, verticalAlign: "baseline" }}
+            >
               {link.label}
             </Link>
           </Typography>

@@ -6,12 +6,15 @@ import { useStepScroll } from "../animation/useStepScroll.js";
 import PortfolioScene from "./PortfolioScene.jsx";
 import { StoryOverlay } from "./ui/StoryOverlay.jsx";
 import { PageSections } from "./ui/PageSections.jsx";
+import { Navbar } from "./ui/Navbar.jsx";
+import { Footer } from "./ui/Footer.jsx";
 import { AboutSection } from "./about/AboutSection.jsx";
 import { SkillsSection } from "./skills/SkillsSection.jsx";
 import { ProjectStack } from "./projects/ProjectStack.jsx";
 import { ProjectPage } from "./projects/ProjectPage.jsx";
+import { ContactSection } from "./contact/ContactSection.jsx";
 
-// מבנה הדף: סיפור תלת-ממדי בארבע גלילות, ומתחתיו About, Skills ו-Projects
+// מבנה הדף: סיפור תלת-ממדי בארבע גלילות, ומתחתיו About, Skills, Projects ו-Contact
 
 function PortfolioPage() {
   const storyRef = useRef();
@@ -20,7 +23,9 @@ function PortfolioPage() {
   useStepScroll(storyRef, overlayRef);
 
   return (
-    <main>
+    <main id="top">
+      <Navbar />
+
       {/* הדפדפן נצמד לתחנה אחת בכל גלילה */}
 
       <GlobalStyles styles={{ html: { scrollSnapType: "y mandatory" } }} />
@@ -60,6 +65,10 @@ function PortfolioPage() {
         <SkillsSection />
 
         <ProjectStack />
+
+        <ContactSection />
+
+        <Footer />
       </PageSections>
 
       <ProjectPage />

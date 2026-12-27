@@ -12,6 +12,10 @@ import { ProjectCaption } from "./ProjectCaption.jsx";
 
 const { scrollPerProject, spacing, desktop, mobile } = settings.projectStack;
 
+// השוליים של התוכן, זהים לסרגל העליון ולשאר האזורים
+
+const edge = "max(6vw, (100% - 1280px) / 2)";
+
 const getRotation = ({ tilt, turn }) => `rotateX(${tilt}deg) rotateY(${turn}deg)`;
 
 // הפרויקטים כערימה של דפים שנסוגה לעומק. הגלילה מקדמת את הערימה
@@ -61,8 +65,8 @@ function ProjectStack() {
         <Box
           sx={{
             position: "absolute",
-            top: { xs: 40, md: "8vh" },
-            left: { xs: 24, md: "6vw" },
+            top: { xs: 92, md: "max(12vh, 96px)" },
+            left: { xs: 24, md: edge },
           }}
         >
           <SectionTitle accent="work">Selected</SectionTitle>
@@ -82,8 +86,9 @@ function ProjectStack() {
           <Box
             sx={{
               position: "absolute",
-              left: { xs: "42%", md: "32%" },
-              top: { xs: "56%", md: "70%" },
+              // הצד השמאלי של הדף הקדמי מיושר עם הכותרת
+              left: { xs: "42%", md: `calc(${edge} + var(--width) * 0.373)` },
+              top: { xs: "64%", md: "70%" },
               transformStyle: "preserve-3d",
               transform: { xs: getRotation(mobile), md: getRotation(desktop) },
             }}
@@ -101,7 +106,7 @@ function ProjectStack() {
           </Box>
         </Box>
 
-        <ProjectCaption project={projects[active]} index={active} count={projects.length} />
+        <ProjectCaption project={projects[active]} index={active} count={projects.length} edge={edge} />
       </Box>
     </Box>
   );

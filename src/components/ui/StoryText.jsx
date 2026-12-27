@@ -29,7 +29,8 @@ function StoryText({ text, index }) {
     <Box
       sx={{
         position: "absolute",
-        top: { xs: "9vh", md: text.top },
+        // לפחות 76 פיקסלים, כדי שהטקסט יישאר מתחת לסרגל העליון
+        top: { xs: "max(9vh, 76px)", md: `max(${text.top}, 76px)` },
         left: { xs: 24, md: isRight ? "auto" : "6vw" },
         right: { xs: 24, md: isRight ? "5vw" : "auto" },
         maxWidth: { md: text.width },
