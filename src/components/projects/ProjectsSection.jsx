@@ -1,11 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import groups from "../../presets/projects.json" with { type: "json" };
-import { intro } from "../../animation/portfolioTimeline.js";
 import { ProjectCard } from "./ProjectCard.jsx";
 
-const background = intro.background.endColor;
-
-// אזור הפרויקטים, מתחת לסיפור. התוכן מגיע מ-projects.json
+// אזור הפרויקטים, האחרון בדף. התוכן מגיע מ-projects.json
 
 function ProjectsSection() {
   return (
@@ -13,26 +10,10 @@ function ProjectsSection() {
       component="section"
       id="projects"
       sx={{
-        position: "relative",
         scrollSnapAlign: "start",
-        scrollSnapStop: "always",
         minHeight: "100vh",
         px: { xs: 3, md: "6vw" },
         py: { xs: 10, md: 14 },
-        // אותו כחול כהה של סוף האנימציה
-        bgcolor: background,
-        color: "#F3E6CC",
-        // מעבר רך מעל תחתית הסצנה, כדי שלא יהיה קו בין הרשת לפרויקטים
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: "100%",
-          height: "40vh",
-          background: `linear-gradient(transparent, ${background})`,
-          pointerEvents: "none",
-        },
       }}
     >
       <Box sx={{ maxWidth: 1280, mx: "auto" }}>

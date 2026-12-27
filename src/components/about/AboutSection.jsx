@@ -1,18 +1,15 @@
 import { Box, Typography } from "@mui/material";
 import about from "../../presets/about.json" with { type: "json" };
-import { intro } from "../../animation/portfolioTimeline.js";
-
-const background = intro.background.endColor;
 
 // מסכה: מרכז התמונה מלא, והקצוות דועכים לשקיפות
 
 const fade =
   "radial-gradient(closest-side, #000 55%, transparent 100%)";
 
-// אזור ה-About, אחרי הפרויקטים. כל הטקסט, התמונה והכישורים מגיעים מ-about.json
+// אזור ה-About, הראשון מתחת לאנימציה. הטקסט והתמונה מגיעים מ-about.json
 
 function AboutSection() {
-  const { title, lead, paragraphs, image, skills } = about;
+  const { title, lead, paragraphs, image } = about;
 
   return (
     <Box
@@ -20,11 +17,10 @@ function AboutSection() {
       id="about"
       sx={{
         scrollSnapAlign: "start",
+        scrollSnapStop: "always",
         minHeight: "100vh",
         px: { xs: 3, md: "6vw" },
         py: { xs: 10, md: 14 },
-        bgcolor: background,
-        color: "#F3E6CC",
       }}
     >
       <Box
@@ -70,7 +66,7 @@ function AboutSection() {
             {title}
           </Typography>
 
-          <Typography sx={{ mt: 2, fontSize: 20, color: "#FFC875" }}>
+          <Typography sx={{ mt: 2, fontSize: 20 }}>
             {lead}
           </Typography>
 
@@ -82,39 +78,8 @@ function AboutSection() {
               {text}
             </Typography>
           ))}
-
-          <Skills groups={skills} />
         </Box>
       </Box>
-    </Box>
-  );
-}
-
-// הכישורים בשלוש קבוצות, באותם שמות של שלבי הסיפור
-
-function Skills({ groups }) {
-  return (
-    <Box
-      sx={{
-        mt: 7,
-        display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" },
-        gap: 4,
-      }}
-    >
-      {groups.map((group) => (
-        <Box key={group.title}>
-          <Typography
-            sx={{ fontSize: 12, letterSpacing: "0.2em", textTransform: "uppercase", color: "#FFC875" }}
-          >
-            {group.title}
-          </Typography>
-
-          <Typography sx={{ mt: 1.5, lineHeight: 1.8, opacity: 0.8 }}>
-            {group.items.join(" · ")}
-          </Typography>
-        </Box>
-      ))}
     </Box>
   );
 }

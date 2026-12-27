@@ -13,16 +13,22 @@
   },
   "skills": [
     {
-      "title": "Space",
-      "items": ["Architecture", "Urban planning", "Parametric design", "Photoshop", "Illustrator", "After Effects"]
+      "animation": "design",
+      "title": "UI/UX design",
+      "body": "Interfaces that are clear, inviting and easy to use, from the first wireframe to the last detail.",
+      "items": ["Clean, modern interface design", "User flows and wireframes", "Responsive and accessible layouts", "Photoshop, Illustrator and After Effects"]
     },
     {
-      "title": "Geometry",
-      "items": ["Three.js", "React Three Fiber", "GLSL shaders", "Motion", "CSS animations"]
+      "animation": "website",
+      "title": "Website development",
+      "body": "Designs turned into fast, living websites, with motion and 3D where they add something.",
+      "items": ["Websites and web apps in React", "Component-based interfaces with MUI", "Interactive 3D with Three.js and GLSL", "Motion and CSS animations"]
     },
     {
-      "title": "Systems",
-      "items": ["JavaScript", "React", "MUI", "Node.js", "Express", "MongoDB", "PostgreSQL", "Python", "Django REST", "AI integration"]
+      "animation": "backend",
+      "title": "Backend & databases",
+      "body": "The part you don't see: the logic, the data and the connections that make an application work.",
+      "items": ["REST APIs with Node.js and Express", "Python and Django REST", "MongoDB and PostgreSQL", "User authentication and AI integration"]
     }
   ]
 }

@@ -30,13 +30,13 @@ function useStepScroll(storyRef, overlayRef) {
       const screenHeight = storyHeight / storyStops.length;
       const direction = Math.sign(event.deltaY);
 
-      // בתוך הפרויקטים הגלילה רגילה, חוץ מחזרה למעלה אל הסיפור
+      // באזורים שמתחת לסיפור הגלילה רגילה, חוץ מחזרה למעלה אל הסיפור
 
-      const isInProjects =
+      const isBelowStory =
         window.scrollY > storyHeight + 1 ||
         (window.scrollY > storyHeight - 1 && direction > 0);
 
-      if (isInProjects) return;
+      if (isBelowStory) return;
 
       event.preventDefault();
 
@@ -55,7 +55,7 @@ function useStepScroll(storyRef, overlayRef) {
       window.scrollTo({ top: nextStop * screenHeight, behavior: "smooth" });
 
       // הסיפור יוצא לדרך כבר עכשיו (getStopIndex), לא רק כשהדף מגיע לחצי הדרך.
-      // בתחנה האחרונה הגלילה ממשיכה אל הפרויקטים, ולכן אין שם יעד לסיפור
+      // בתחנה האחרונה הגלילה ממשיכה אל ה-About, ולכן אין שם יעד לסיפור
 
       if (nextStop >= 0 && nextStop < storyStops.length) {
         storyRef.current.dataset.target = nextStop;

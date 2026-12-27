@@ -62,7 +62,7 @@ function ProjectCard({ project, featured, flipped }) {
           {body}
         </Typography>
 
-        <Typography sx={{ mt: 2, fontSize: 13, lineHeight: 1.8, color: gold }}>
+        <Typography sx={{ mt: 2, fontSize: 13, lineHeight: 1.8, opacity: 0.65 }}>
           {tags.join("  ·  ")}
         </Typography>
 

@@ -8,7 +8,15 @@
         "id": "classflow",
         "title": "ClassFlow",
         "body": "A full-stack platform for managing students, classes, and assignments, with attendance tracking, personalized student insights, and AI-powered tools for teachers.",
-        "tags": ["React", "MUI", "Node.js", "Express", "MongoDB", "JWT", "AI Integration"],
+        "tags": [
+          "React",
+          "MUI",
+          "Node.js",
+          "Express",
+          "MongoDB",
+          "JWT",
+          "AI Integration"
+        ],
         "image": "/images/projects/class-flow.png",
         "website": "https://classflow-project.netlify.app/",
         "code": "https://github.com/MichalArmon/ClassFlow-project"
@@ -17,7 +25,15 @@
         "id": "article-hub",
         "title": "Article Hub",
         "body": "A full-stack editorial platform featuring article management, user roles, favorites, comments, and interactive machine learning tools for predicting article views.",
-        "tags": ["React", "MUI", "Python", "Django REST", "PostgreSQL", "JWT", "Scikit-learn"],
+        "tags": [
+          "React",
+          "MUI",
+          "Python",
+          "Django REST",
+          "PostgreSQL",
+          "JWT",
+          "Scikit-learn"
+        ],
         "image": "/images/projects/article-hub.png",
         "website": "https://article-hub-qa2w.onrender.com/",
         "code": "https://github.com/MichalArmon/django-react-final-project"
@@ -59,7 +75,7 @@
         "title": "CHROMA",
         "body": "An interactive 3D sculpture exploring the relationship between shape, light, and color.",
         "tags": ["React", "Three.js", "React Three Fiber"],
-        "image": "/images/projects/landing03.png",
+        "image": "/images/projects/chroma.png",
         "website": "https://michalarmon.com/landing-pages/landing03",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
@@ -68,7 +84,7 @@
         "title": "AURA",
         "body": "A bold beauty campaign pairing oversized typography with striking product photography and cinematic motion.",
         "tags": ["React", "MUI", "Motion"],
-        "image": "/images/projects/landing02.png",
+        "image": "/images/projects/aura.png",
         "website": "https://michalarmon.com/landing-pages/landing02",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
@@ -77,7 +93,7 @@
         "title": "Cafe Rega",
         "body": "A playful take on Tel Aviv café culture, with bold Hebrew typography, warm colors, and lively animations.",
         "tags": ["React", "MUI", "Motion", "RTL"],
-        "image": "/images/projects/landing04.png",
+        "image": "/images/projects/Cafe.png",
         "website": "https://michalarmon.com/landing-pages/landing04",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
@@ -86,7 +102,7 @@
         "title": "Business Landing Page",
         "body": "A playful landing page with floating elements, soft gradients, and subtle motion.",
         "tags": ["React", "MUI", "CSS Animations"],
-        "image": "/images/projects/landing01.png",
+        "image": "/images/projects/form.png",
         "website": "https://michalarmon.com/landing-pages/landing01",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       }

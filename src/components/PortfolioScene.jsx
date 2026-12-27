@@ -15,7 +15,7 @@ export default function PortfolioScene({ manualTimeRef, storyRef, overlayRef }) 
 
   const previewRef = useRef(Math.max(0, Number(params.get("time")) || 0));
 
-  // כשקוראים את הפרויקטים הסצנה לא נראית, ולכן היא מפסיקה לצייר
+  // כשקוראים את האזורים שמתחתיה הסצנה לא נראית, ולכן היא מפסיקה לצייר
 
   const isOnScreen = useIsOnScreen(storyRef);
 
