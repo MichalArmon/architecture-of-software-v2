@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import about from "../../presets/about.json" with { type: "json" };
+import { SectionTitle } from "../ui/SectionTitle.jsx";
 import { DesignAnimation } from "./animations/DesignAnimation.jsx";
 import { WebsiteAnimation } from "./animations/WebsiteAnimation.jsx";
 import { BackendAnimation } from "./animations/BackendAnimation.jsx";
@@ -27,17 +28,7 @@ function SkillsSection() {
       }}
     >
       <Box sx={{ maxWidth: 1280, mx: "auto" }}>
-        <Typography
-          component="h2"
-          sx={{
-            fontSize: "clamp(40px, 5vw, 84px)",
-            fontWeight: 200,
-            lineHeight: 1.05,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Skills
-        </Typography>
+        <SectionTitle accent="do">What I</SectionTitle>
 
         {about.skills.map((skill, index) => (
           <SkillRow key={skill.title} skill={skill} flipped={index % 2 === 1} />

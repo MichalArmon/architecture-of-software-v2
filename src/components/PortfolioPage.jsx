@@ -8,7 +8,8 @@ import { StoryOverlay } from "./ui/StoryOverlay.jsx";
 import { PageSections } from "./ui/PageSections.jsx";
 import { AboutSection } from "./about/AboutSection.jsx";
 import { SkillsSection } from "./skills/SkillsSection.jsx";
-import { ProjectsSection } from "./projects/ProjectsSection.jsx";
+import { ProjectStack } from "./projects/ProjectStack.jsx";
+import { ProjectPage } from "./projects/ProjectPage.jsx";
 
 // מבנה הדף: סיפור תלת-ממדי בארבע גלילות, ומתחתיו About, Skills ו-Projects
 
@@ -58,8 +59,10 @@ function PortfolioPage() {
 
         <SkillsSection />
 
-        <ProjectsSection />
+        <ProjectStack />
       </PageSections>
+
+      <ProjectPage />
     </main>
   );
 }

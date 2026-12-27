@@ -13,6 +13,12 @@
     "background": "#08080A",
     "text": "#FFFFFF"
   },
+  "projectStack": {
+    "scrollPerProject": 35,
+    "spacing": 0.8,
+    "desktop": { "tilt": -20, "turn": -36 },
+    "mobile": { "tilt": -24, "turn": -16 }
+  },
   "storyText": [
     {
       "label": "Architect → Developer",
@@ -23,7 +29,7 @@
       ],
       "side": "right",
       "top": "9vh",
-      "width": 420
+      "width": 520
     },
     {
       "label": "01",

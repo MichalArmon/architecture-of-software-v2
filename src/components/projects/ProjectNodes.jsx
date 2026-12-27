@@ -3,12 +3,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { Box } from "@mui/material";
 
-import groups from "../../presets/projects.json" with { type: "json" };
+import { getProjectUrl, openProject } from "../../animation/projectRoute.js";
 import { pickProjectSpheres } from "../../geometry/pickProjectSpheres.js";
+import { projects } from "./projectList.js";
 
-const projects = groups.flatMap((group) => group.projects);
-
-// הכדורים ברשת שהם קישורים: לחיצה גוללת אל הכרטיס של הפרויקט
+// הכדורים ברשת שהם קישורים: לחיצה פותחת את העמוד של הפרויקט
 
 function ProjectNodes({ sphereTargets, networkProgress, hoveredSphereRef }) {
   const size = useThree((state) => state.size);
@@ -43,19 +42,11 @@ function ProjectNodes({ sphereTargets, networkProgress, hoveredSphereRef }) {
 }
 
 function ProjectLink({ project, isReady, delay, onEnter, onLeave }) {
-  function openProject(event) {
-    event.preventDefault();
-
-    document
-      .getElementById(project.id)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
   return (
     <Box
       component="a"
-      href={`#${project.id}`}
-      onClick={openProject}
+      href={getProjectUrl(project.id)}
+      onClick={(event) => openProject(event, project.id)}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
       onFocus={onEnter}
@@ -69,7 +60,7 @@ function ProjectLink({ project, isReady, delay, onEnter, onLeave }) {
         alignItems: "center",
         gap: 1,
         color: "#F3E6CC",
-        fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "inherit",
         fontSize: 14,
         whiteSpace: "nowrap",
         textDecoration: "none",

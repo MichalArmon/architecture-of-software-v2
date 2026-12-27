@@ -15,6 +15,10 @@ function PageSections({ children }) {
     <Box
       sx={{
         position: "relative",
+        // המרווח בין אזור לאזור
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 8, md: 12 },
         // מתחילים בכחול של סוף האנימציה, ומשחירים בהדרגה לאורך המסך הראשון
         bgcolor: background,
         backgroundImage: `linear-gradient(${nightBlue}, ${background} 80vh)`,

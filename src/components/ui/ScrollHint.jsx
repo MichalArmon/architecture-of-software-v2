@@ -16,7 +16,7 @@ function ScrollHint() {
         border: "1px solid currentColor",
         borderRadius: "30px",
         bgcolor: "rgba(238, 238, 238, 0.9)",
-        fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+        fontFamily: "inherit",
         fontSize: 12,
         letterSpacing: 3,
         opacity: 0,
