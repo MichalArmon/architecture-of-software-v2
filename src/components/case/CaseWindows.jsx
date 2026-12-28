@@ -3,8 +3,9 @@ import { Box } from "@mui/material";
 import { getOpenedFrom } from "../../animation/projectRoute.js";
 import { growFrom } from "../../animation/growFrom.js";
 import { BrowserWindow } from "./BrowserWindow.jsx";
+import { Phone } from "./Phone.jsx";
 
-// שני חלונות דפדפן בזווית, שמסתובבים מעט אחרי העכבר.
+// שני חלונות דפדפן בזווית, שמסתובבים מעט אחרי העכבר. אפשר להוסיף גם טלפון (phone).
 // ‎--x ו---y הם מקום העכבר: 0 = אמצע, 0.5 ומינוס 0.5 = הקצוות
 
 const windowStyle = {
@@ -13,7 +14,7 @@ const windowStyle = {
   "@media (prefers-reduced-motion: reduce)": { transition: "none" },
 };
 
-function CaseWindows({ front, back }) {
+function CaseWindows({ front, back, phone }) {
   const ref = useRef();
 
   // בכניסה החלונות גדלים מהמקום של הכרטיס שלחצו עליו
@@ -72,12 +73,27 @@ function CaseWindows({ front, back }) {
         sx={{
           ...windowStyle,
           bottom: "5%",
-          left: 0,
+          // כשיש טלפון, החלון זז ימינה ומפנה לו מקום
+          left: phone ? "11%" : 0,
           width: "70%",
           transform:
             "translateZ(60px) rotateX(calc(var(--y, 0) * -8deg)) rotateY(calc(12deg + var(--x, 0) * 12deg))",
         }}
       />
+
+      {phone && (
+        <Phone
+          {...phone}
+          sx={{
+            ...windowStyle,
+            bottom: 0,
+            left: { xs: "4%", md: 0 },
+            width: "19%",
+            transform:
+              "translateZ(110px) rotateX(calc(var(--y, 0) * -10deg)) rotateY(calc(14deg + var(--x, 0) * 16deg))",
+          }}
+        />
+      )}
     </Box>
   );
 }

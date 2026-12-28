@@ -86,5 +86,206 @@
       "desktop": { "src": "/images/projects/amms/screen-desktop.webp", "alt": "AMMS gallery of interior renderings on a computer" },
       "mobile": { "src": "/images/projects/amms/screen-mobile.webp", "alt": "The same gallery on a phone" }
     }
+  },
+  "ban-tao-resort": {
+    "layout": "system",
+    "background": "#11120F",
+    "accent": "#D9B45F",
+    "name": "Bān Tao Village",
+    "subtitle": "Resort Management & Booking System",
+    "kind": "Full-stack web application / Designed and built solo",
+    "intro": "One system for a boutique resort: guests book rooms, spa treatments and workshops, and the team runs all of it from a protected dashboard.",
+    "links": [
+      { "label": "Live website", "href": "https://ban-tao-resort.netlify.app/" },
+      { "label": "Frontend code", "href": "https://github.com/MichalArmon/ban-tao2026" },
+      { "label": "Backend code", "href": "https://github.com/MichalArmon/ban-tao-server-2026" }
+    ],
+    "windows": {
+      "front": { "src": "/images/projects/ban-tao/home.webp", "alt": "Bān Tao Village home page above a jungle pool" },
+      "back": { "src": "/images/projects/ban-tao/admin-reservations.webp", "alt": "Admin table of room reservations" },
+      "phone": { "src": "/images/projects/ban-tao/mobile.webp", "alt": "The home page on a phone" }
+    },
+    "experience": {
+      "title": "Customer experience",
+      "text": "Three kinds of booking, one calm path. Tap a screen to see it up close.",
+      "cards": [
+        {
+          "caption": "Rooms & stays",
+          "screens": [
+            { "label": "Browse", "src": "/images/projects/ban-tao/rooms.webp", "alt": "Room page with photo, details and booking buttons" }
+          ]
+        },
+        {
+          "caption": "Treatments & workshops",
+          "screens": [
+            { "label": "Read", "src": "/images/projects/ban-tao/treatments.webp", "alt": "Spa treatment page with description and highlights" },
+            { "label": "Pick a time", "src": "/images/projects/ban-tao/spa.webp", "alt": "Treatment booking window with a week of dates" }
+          ]
+        },
+        {
+          "caption": "Booking flow",
+          "screens": [
+            { "label": "Search", "src": "/images/projects/ban-tao/results.webp", "alt": "Available rooms for the chosen dates" },
+            { "label": "Details", "src": "/images/projects/ban-tao/order.webp", "alt": "Meal plan, extras and price summary" },
+            { "label": "Confirmed", "src": "/images/projects/ban-tao/thanks.webp", "alt": "Reservation confirmation" }
+          ]
+        }
+      ]
+    },
+    "booking": {
+      "title": "The logic behind a booking",
+      "text": "The screens are the quiet part. These are three rules the server enforces, running here as small working models.",
+      "demos": [
+        {
+          "type": "availability",
+          "title": "Never sell the same night twice",
+          "text": "A room type can have several units. Every booking that overlaps the dates takes one, and when none are left the room drops out of the search.",
+          "code": "checkIn < end && checkOut > start",
+          "source": { "label": "roomsController.js", "href": "https://github.com/MichalArmon/ban-tao-server-2026/blob/main/rooms/routes/roomsController.js" },
+          "firstDay": 10,
+          "days": 10,
+          "steps": [
+            { "label": "Search", "search": [12, 15], "bookings": [] },
+            { "label": "One booking", "search": [12, 15], "bookings": [[10, 14]] },
+            { "label": "Two bookings", "search": [12, 15], "bookings": [[10, 14], [13, 17]] },
+            { "label": "New dates", "search": [17, 19], "bookings": [[10, 14], [13, 17]] }
+          ]
+        },
+        {
+          "type": "hold",
+          "title": "Ten minutes to decide",
+          "text": "A new booking holds its place while the guest fills in the details. If time runs out the place is free again, and availability is checked once more before anything is confirmed.",
+          "code": "expiresAt: now + 10 minutes",
+          "source": { "label": "roomReservationService.js", "href": "https://github.com/MichalArmon/ban-tao-server-2026/blob/main/roomReservation/services/roomReservationService.js" },
+          "minutes": 10,
+          "seconds": 12
+        },
+        {
+          "type": "rule",
+          "title": "One rule, a month of classes",
+          "text": "The team writes a rule once and the server creates every session. When a rule changes, sessions that guests already joined stay in place. Choose the days:",
+          "code": "daysOfWeek.includes(date.getDay())",
+          "source": { "label": "recurringRulesService.js", "href": "https://github.com/MichalArmon/ban-tao-server-2026/blob/main/recurringRules/services/recurringRulesService.js" },
+          "year": 2027,
+          "month": 1,
+          "monthName": "January 2027",
+          "hour": "09:00",
+          "daysOfWeek": [3, 6]
+        }
+      ]
+    },
+    "admin": {
+      "title": "Admin dashboard",
+      "items": [
+        {
+          "title": "Manage bookings",
+          "text": "Rooms, treatments and workshops, each with its own table to review, edit and update status.",
+          "src": "/images/projects/ban-tao/admin-reservations.webp",
+          "alt": "Room reservations table"
+        },
+        {
+          "title": "Edit resort content",
+          "text": "Create, edit and delete rooms, treatments and workshops, with photo uploads to Cloudinary.",
+          "src": "/images/projects/ban-tao/admin-edit.webp",
+          "alt": "Edit room form"
+        },
+        {
+          "title": "Plan the week",
+          "text": "Recurring rules in a weekly view. Each one creates its sessions automatically.",
+          "src": "/images/projects/ban-tao/admin-rules.webp",
+          "alt": "Weekly board of recurring workshop rules"
+        },
+        {
+          "title": "Users and access",
+          "text": "Guest and admin roles. Every admin route is checked on the server, not only hidden in the interface.",
+          "src": "/images/projects/ban-tao/admin-users.webp",
+          "alt": "Users table with roles"
+        }
+      ]
+    },
+    "architecture": {
+      "title": "Backend architecture",
+      "nodes": [
+        { "id": "react", "title": "React + MUI", "text": "Netlify", "icon": "react", "color": "#61DAFB", "at": [15, 50], "atMobile": [50, 9] },
+        { "id": "express", "title": "Node.js + Express", "text": "Render", "icon": "nodedotjs", "color": "#6CC24A", "at": [52, 18], "atMobile": [25, 50] },
+        { "id": "mongo", "title": "MongoDB Atlas", "text": "Mongoose", "icon": "mongodb", "color": "#47A248", "at": [86, 18], "atMobile": [25, 91] },
+        { "id": "cloudinary", "title": "Cloudinary", "text": "Images", "icon": "cloudinary", "color": "#8FA2FF", "at": [52, 82], "atMobile": [77, 50] }
+      ],
+      "edges": [["react", "express"], ["express", "mongo"], ["react", "cloudinary"]],
+      "flows": [
+        {
+          "title": "Follow a booking",
+          "steps": [
+            { "at": "react", "text": "A guest presses Book. React sends the request with their JWT in the header." },
+            { "at": "express", "text": "Middleware verifies the token and finds out who is asking." },
+            { "at": "express", "text": "Route, service, data service: each layer has one job. The service checks availability and sets the 10-minute hold." },
+            { "at": "mongo", "text": "Mongoose validates the reservation and saves it as pending." },
+            { "at": "express", "text": "On confirmation the service calculates the price and creates one Order." },
+            { "at": "react", "text": "The guest sees the confirmed reservation." }
+          ]
+        },
+        {
+          "title": "Follow a photo",
+          "steps": [
+            { "at": "react", "text": "An admin picks a photo for a room." },
+            { "at": "express", "text": "The server checks the admin role and signs the upload. The secret key never reaches the browser." },
+            { "at": "react", "text": "The browser receives only the signature." },
+            { "at": "cloudinary", "text": "The file goes straight to Cloudinary, without passing through the server." },
+            { "at": "react", "text": "Cloudinary returns the image address." },
+            { "at": "express", "text": "The address is sent with the room details." },
+            { "at": "mongo", "text": "MongoDB stores the address. The file itself stays in Cloudinary." }
+          ]
+        }
+      ]
+    },
+    "models": {
+      "title": "Data models",
+      "text": "Ten Mongoose models. Three separate booking types meet in a single Order.",
+      "start": "order",
+      "nodes": [
+        { "id": "room", "title": "Room", "at": [9, 12], "atMobile": [17, 7], "text": "The room type: price, guests, view, and how many units exist.", "fields": ["price", "maxGuests", "roomType", "stock"] },
+        { "id": "treatment", "title": "Treatment", "at": [9, 37], "atMobile": [17, 28], "text": "A spa treatment with its therapist, duration and contraindications.", "fields": ["duration", "therapist", "intensity"] },
+        { "id": "rule", "title": "Recurring rule", "at": [9, 62], "atMobile": [17, 93], "text": "Which days, what hour, from when until when.", "fields": ["workshopId", "daysOfWeek", "hour", "endDate"] },
+        { "id": "workshop", "title": "Workshop", "at": [9, 88], "atMobile": [52, 93], "text": "The workshop itself, without a date.", "fields": ["instructor", "category", "duration"] },
+        { "id": "session", "title": "Session", "at": [34, 75], "atMobile": [17, 71], "text": "One workshop on one date. Remembers the rule that created it and who joined.", "fields": ["workshopId", "ruleId", "startTime", "enrolledUsers"] },
+        { "id": "roomReservation", "title": "Room reservation", "at": [60, 12], "atMobile": [52, 7], "text": "Dates, status and the moment the hold expires.", "fields": ["roomId", "checkIn", "checkOut", "expiresAt"] },
+        { "id": "treatmentReservation", "title": "Treatment reservation", "at": [60, 37], "atMobile": [52, 28], "text": "Keeps the price and duration from the moment of booking, so later changes never rewrite it.", "fields": ["treatmentId", "priceAtBooking", "durationAtBooking"] },
+        { "id": "sessionReservation", "title": "Session reservation", "at": [60, 75], "atMobile": [52, 50], "text": "A guest's place in one session.", "fields": ["sessionId", "userId", "expiresAt"] },
+        { "id": "order", "title": "Order", "at": [90, 37], "atMobile": [85, 28], "text": "Created when a booking is confirmed. One shape for all three booking types.", "fields": ["orderNumber", "totalPrice", "status"] },
+        { "id": "user", "title": "User", "at": [90, 82], "atMobile": [85, 62], "text": "A guest or an admin. The password is stored only as a bcrypt hash.", "fields": ["email", "role", "favorites"] }
+      ],
+      "edges": [
+        ["room", "roomReservation"],
+        ["treatment", "treatmentReservation"],
+        ["workshop", "rule"],
+        ["workshop", "session"],
+        ["rule", "session"],
+        ["session", "sessionReservation"],
+        ["roomReservation", "order"],
+        ["treatmentReservation", "order"],
+        ["sessionReservation", "order"],
+        ["user", "roomReservation"],
+        ["user", "treatmentReservation"],
+        ["user", "sessionReservation"],
+        ["user", "order"]
+      ]
+    },
+    "tech": {
+      "title": "Tech stack",
+      "items": [
+        { "name": "React", "icon": "react", "color": "#61DAFB" },
+        { "name": "Vite", "icon": "vite", "color": "#A78BFA" },
+        { "name": "MUI", "icon": "mui", "color": "#3B9CFF" },
+        { "name": "Node.js", "icon": "nodedotjs", "color": "#6CC24A" },
+        { "name": "Express", "icon": "express", "color": "#F1EBDD" },
+        { "name": "MongoDB", "icon": "mongodb", "color": "#47A248" },
+        { "name": "Mongoose", "icon": "mongoose", "color": "#D9534F" },
+        { "name": "JWT", "icon": "jsonwebtokens", "color": "#F1EBDD" },
+        { "name": "Cloudinary", "icon": "cloudinary", "color": "#8FA2FF" },
+        { "name": "Netlify", "icon": "netlify", "color": "#32E6E2" },
+        { "name": "Render", "icon": "render", "color": "#F1EBDD" }
+      ],
+      "more": "Also: Joi validation, React Context, bcrypt"
+    }
   }
 }

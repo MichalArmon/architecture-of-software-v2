@@ -10,6 +10,7 @@ import {
 import { projects } from "./projectList.js";
 import { ProjectDetails } from "./ProjectDetails.jsx";
 import { CaseStudy } from "../case/CaseStudy.jsx";
+import { SystemStudy } from "../system/SystemStudy.jsx";
 import studies from "../../presets/case-studies.json" with { type: "json" };
 
 const { background, text } = settings.sections;
@@ -46,6 +47,10 @@ function ProjectPage() {
 
   const study = studies[id];
 
+  // layout: "system" ב-JSON בוחר את העמוד של פרויקט Full Stack
+
+  const Study = study?.layout === "system" ? SystemStudy : CaseStudy;
+
   return (
     <Dialog
       open
@@ -59,7 +64,7 @@ function ProjectPage() {
         paper: {
           ref: pageRef,
           "aria-labelledby": "project-title",
-          sx: { bgcolor: background, backgroundImage: "none", color: text },
+          sx: { bgcolor: study?.background ?? background, backgroundImage: "none", color: text },
         },
       }}
     >
@@ -86,7 +91,7 @@ function ProjectPage() {
         {/* key: פרויקט חדש מתחיל את אנימציית הכניסה מההתחלה */}
 
         {study ? (
-          <CaseStudy key={id} project={project} study={study} />
+          <Study key={id} project={project} study={study} />
         ) : (
           <ProjectDetails key={id} project={project} />
         )}
