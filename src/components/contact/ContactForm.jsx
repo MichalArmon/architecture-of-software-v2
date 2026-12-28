@@ -25,10 +25,12 @@ const fieldStyle = {
   },
 };
 
-// status: idle = ממתין, sending = בשליחה, sent = נשלח, error = נכשל
+// status: idle = ממתין, sending = בשליחה, sent = נשלח,
+// badEmail = השירות דחה את כתובת המייל, error = נכשל
 
 const messages = {
   sent: "Thank you! Your message is on its way.",
+  badEmail: "This email address doesn't look complete. Please check it and send again.",
   error: "Something went wrong and the message was not sent. Please try again.",
 };
 
@@ -51,6 +53,17 @@ function ContactForm({ endpoint }) {
         body: new FormData(form),
       });
 
+      // 422 = השירות קיבל את הפנייה, אבל אחד השדות לא תקין
+
+      if (response.status === 422) {
+        const { errors = [] } = await response.json();
+
+        if (errors.some((error) => error.field === "email")) {
+          setStatus("badEmail");
+          return;
+        }
+      }
+
       if (!response.ok) throw new Error(`Form service answered ${response.status}`);
 
       form.reset();
@@ -60,6 +73,8 @@ function ContactForm({ endpoint }) {
       setStatus("error");
     }
   }
+
+  const failed = status === "error" || status === "badEmail";
 
   return (
     <Box
@@ -94,7 +109,7 @@ function ContactForm({ endpoint }) {
           Send message
         </Button>
 
-        <Typography role="status" sx={{ flex: "1 1 200px", color: status === "error" ? "#FF9D8A" : gold }}>
+        <Typography role="status" sx={{ flex: "1 1 200px", color: failed ? "#FF9D8A" : gold }}>
           {messages[status]}
         </Typography>
       </Box>
