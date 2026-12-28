@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { Box, Dialog, Link } from "@mui/material";
 import { settings } from "../../animation/portfolioTimeline.js";
 import {
@@ -8,6 +9,8 @@ import {
 } from "../../animation/projectRoute.js";
 import { projects } from "./projectList.js";
 import { ProjectDetails } from "./ProjectDetails.jsx";
+import { CaseStudy } from "../case/CaseStudy.jsx";
+import studies from "../../presets/case-studies.json" with { type: "json" };
 
 const { background, text } = settings.sections;
 
@@ -26,6 +29,11 @@ const barLink = {
 
 function ProjectPage() {
   const id = useProjectId();
+  const pageRef = useRef();
+
+  // מעבר לפרויקט אחר מתחיל מראש העמוד
+
+  useLayoutEffect(() => pageRef.current?.scrollTo(0, 0), [id]);
 
   const index = projects.findIndex((project) => project.id === id);
 
@@ -33,6 +41,10 @@ function ProjectPage() {
 
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+
+  // לפרויקט שמופיע ב-case-studies.json יש עמוד מורחב. לאחרים העמוד הרגיל
+
+  const study = studies[id];
 
   return (
     <Dialog
@@ -45,6 +57,7 @@ function ProjectPage() {
       onWheel={(event) => event.stopPropagation()}
       slotProps={{
         paper: {
+          ref: pageRef,
           "aria-labelledby": "project-title",
           sx: { bgcolor: background, backgroundImage: "none", color: text },
         },
@@ -64,24 +77,40 @@ function ProjectPage() {
       >
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
           <Box component="button" type="button" onClick={closeProject} sx={barLink}>
-            ← Back
+            ← All projects
           </Box>
 
-          <Link
-            href={getProjectUrl(next.id)}
-            onClick={(event) => switchProject(event, next.id)}
-            underline="none"
-            sx={barLink}
-          >
-            Next: {next.title} →
-          </Link>
+          <NextLink next={next} />
         </Box>
 
         {/* key: פרויקט חדש מתחיל את אנימציית הכניסה מההתחלה */}
 
-        <ProjectDetails key={project.id} project={project} />
+        {study ? (
+          <CaseStudy key={id} project={project} study={study} />
+        ) : (
+          <ProjectDetails key={id} project={project} />
+        )}
+
+        {study && (
+          <Box sx={{ pt: 3, borderTop: "1px solid rgba(255, 255, 255, 0.3)", textAlign: "right" }}>
+            <NextLink next={next} />
+          </Box>
+        )}
       </Box>
     </Dialog>
+  );
+}
+
+function NextLink({ next }) {
+  return (
+    <Link
+      href={getProjectUrl(next.id)}
+      onClick={(event) => switchProject(event, next.id)}
+      underline="none"
+      sx={barLink}
+    >
+      Next: {next.title} →
+    </Link>
   );
 }
 

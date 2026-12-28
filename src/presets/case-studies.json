@@ -1,0 +1,90 @@
+{
+  "amms": {
+    "accent": "#FF006E",
+    "subtitle": "Architectural Visualization & Animation",
+    "kind": "Web development / Portfolio website",
+    "intro": "AMMS is our architectural visualization studio. I designed and built its website as a quiet frame that lets the renderings and animations take center stage.",
+    "windows": {
+      "front": { "src": "/images/projects/amms/home.webp", "alt": "AMMS home page with a bedroom rendering" },
+      "back": { "src": "/images/projects/amms/gallery.webp", "alt": "AMMS gallery of exterior renderings" }
+    },
+    "about": "A digital home for the studio's renderings, floor plans and films. The layout stays clean and minimal, the navigation is short, and every page leads straight to the images.",
+    "features": [
+      {
+        "type": "gallery",
+        "title": "Project galleries",
+        "text": "Curated collections that open into full-screen, high-resolution images.",
+        "images": [
+          { "src": "/images/projects/amms/villa.webp", "alt": "Private villa with a pool" },
+          { "src": "/images/projects/amms/night.webp", "alt": "School of architecture at night" },
+          { "src": "/images/projects/amms/tower.webp", "alt": "Public interior with curved wooden walls" },
+          { "src": "/images/projects/amms/museum.webp", "alt": "Museum hall with a sculpted ceiling" },
+          { "src": "/images/projects/amms/kitchen.webp", "alt": "Kitchen and dining area" }
+        ]
+      },
+      {
+        "type": "carousel",
+        "title": "Image carousel",
+        "text": "A calm, cross-fading carousel that sets the mood on the home page.",
+        "images": [
+          { "src": "/images/projects/amms/bedroom.webp", "alt": "Master bedroom" },
+          { "src": "/images/projects/amms/living.webp", "alt": "Living room" },
+          { "src": "/images/projects/amms/kitchen.webp", "alt": "Kitchen and dining area" }
+        ]
+      },
+      {
+        "type": "video",
+        "title": "Animation showcase",
+        "text": "A dedicated space for architectural films and virtual walkthroughs.",
+        "videoId": "Py56VfClOqw",
+        "image": { "src": "/images/projects/amms/video.webp", "alt": "Frame from an apartment walkthrough" }
+      },
+      {
+        "type": "navigation",
+        "title": "Responsive navigation",
+        "text": "One menu that adapts to every screen. Tap it and see.",
+        "links": [
+          "Home",
+          "About",
+          "Projects",
+          "Animation",
+          "Clients",
+          "Contact us"
+        ],
+        "image": { "src": "/images/projects/amms/tower.webp", "alt": "" }
+      }
+    ],
+    "logo": {
+      "text": "Animation study: from a few loose lines to the AMMS logo.",
+      "seconds": 4,
+      "viewBox": "-60 -40 2720 590",
+      "letters": [
+        "M529.8 450.31 479.32 450.31 291.39 143.8 103.46 450.31 52.98 450.31 291.39 61.92 529.8 450.31Z",
+        "M1206.55 60.91 1206.55 450.31 1163.56 450.31 1163.56 137.79 968.23 254.62 772.71 137.79 772.71 450.31 729.73 450.31 729.73 60.91 968.3 204.52 1206.55 60.91Z",
+        "M1884.3 60.91 1884.3 450.31 1841.31 450.31 1841.31 137.79 1645.88 254.55 1450.46 137.79 1450.46 449.31 1407.47 449.31 1407.47 60.91 1645.87 204.36 1884.3 60.91Z",
+        "M2561.04,60.91v38.94h-426.34c-3.67,0-12.22,10.09-11.5,14.48,2.77,33.52-3.7,73.03,0,105.84.84,7.5,4.94,12.53,11.97,15l356.44.43c34.15,1.52,66.7,29.73,69.47,64.41,2.24,28.14-1.65,59.32-.16,87.78-6.83,37.92-35.33,60.52-73.3,62.57l-403.4-.05v-38.94h405.35c15.6,0,30.96-15.21,32.48-30.46,2.42-24.38-1.57-52.82-.25-77.61-2.87-15.84-16.81-28.48-33.18-28.76l-352.95.08c-27.67-2.55-49.16-23.66-51.43-51.47,2.28-36.08-3.16-76.07.11-111.68,1.97-21.48,23.33-50.55,46.35-50.55h430.34Z"
+      ],
+      "guides": [
+        [78, 450, 291, 103],
+        [291, 103, 504, 450],
+        [751, 450, 751, 99],
+        [751, 99, 968, 229],
+        [968, 229, 1185, 99],
+        [1185, 99, 1185, 450],
+        [1429, 450, 1429, 99],
+        [1429, 99, 1646, 229],
+        [1646, 229, 1863, 99],
+        [1863, 99, 1863, 450],
+        [2110, 80, 2561, 80],
+        [2110, 255, 2561, 255],
+        [2110, 431, 2561, 431],
+        [2105, 80, 2105, 255],
+        [2555, 255, 2555, 431]
+      ]
+    },
+    "screens": {
+      "desktop": { "src": "/images/projects/amms/screen-desktop.webp", "alt": "AMMS gallery of interior renderings on a computer" },
+      "mobile": { "src": "/images/projects/amms/screen-mobile.webp", "alt": "The same gallery on a phone" }
+    }
+  }
+}

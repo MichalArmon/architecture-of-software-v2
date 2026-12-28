@@ -75,7 +75,7 @@
         "title": "CHROMA",
         "body": "An interactive 3D sculpture exploring the relationship between shape, light, and color.",
         "tags": ["React", "Three.js", "React Three Fiber"],
-        "image": "/images/projects/chroma.png",
+        "image": "/images/projects/form.png",
         "website": "https://michalarmon.com/landing-pages/landing03",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
@@ -98,11 +98,11 @@
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
-        "id": "business-landing-page",
-        "title": "Business Landing Page",
-        "body": "A playful landing page with floating elements, soft gradients, and subtle motion.",
+        "id": "orbit",
+        "title": "ORBIT",
+        "body": "A concept landing page for a consulting studio, where a glowing planet, orbiting rings and soft gradients lead the eye to one simple form.",
         "tags": ["React", "MUI", "CSS Animations"],
-        "image": "/images/projects/form.png",
+        "image": "/images/projects/chroma.png",
         "website": "https://michalarmon.com/landing-pages/landing01",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       }
