@@ -9,6 +9,10 @@ import { useEffect, useState } from "react";
 
 const softness = 0.14;
 
+// כמה זמן בלי גלילה (באלפיות שנייה) נחשב לעצירה. אז הערימה מתיישרת על הדף הקרוב
+
+const settleTime = 160;
+
 function useStackScroll(trackRef, count) {
   const [current, setCurrent] = useState(0);
 
@@ -18,12 +22,16 @@ function useStackScroll(trackRef, count) {
 
     let progress = 0;
     let frame = 0;
+    let isScrolling = false;
+    let settleTimer;
 
     function getTarget() {
       const { top, height } = track.getBoundingClientRect();
       const scrolled = -top / (height - window.innerHeight);
 
-      return Math.min(Math.max(scrolled, 0), 1) * (count - 1);
+      const target = Math.min(Math.max(scrolled, 0), 1) * (count - 1);
+
+      return isScrolling ? target : Math.round(target);
     }
 
     function update() {
@@ -45,14 +53,27 @@ function useStackScroll(trackRef, count) {
       if (!frame) frame = requestAnimationFrame(update);
     }
 
+    function handleScroll() {
+      isScrolling = true;
+      clearTimeout(settleTimer);
+
+      settleTimer = setTimeout(() => {
+        isScrolling = false;
+        start();
+      }, settleTime);
+
+      start();
+    }
+
     start();
 
-    window.addEventListener("scroll", start, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", start);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", start);
+      clearTimeout(settleTimer);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", start);
     };
   }, [trackRef, count]);

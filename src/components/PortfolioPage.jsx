@@ -1,9 +1,12 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Box, GlobalStyles } from "@mui/material";
 
 import { storyStops } from "../animation/scrollStory.js";
+import { useIsOnScreen } from "../animation/useIsOnScreen.js";
 import { useStepScroll } from "../animation/useStepScroll.js";
+import { useProjectId } from "../animation/projectRoute.js";
 import PortfolioScene from "./PortfolioScene.jsx";
+import { LoadingScreen } from "./loading/LoadingScreen.jsx";
 import { StoryOverlay } from "./ui/StoryOverlay.jsx";
 import { PageSections } from "./ui/PageSections.jsx";
 import { Navbar } from "./ui/Navbar.jsx";
@@ -22,13 +25,25 @@ function PortfolioPage() {
 
   useStepScroll(storyRef, overlayRef);
 
+  const isStoryOnScreen = useIsOnScreen(storyRef);
+
+  // מסך הטעינה מופיע רק בכניסה לדף הבית. קישור ישיר לפרויקט מדלג עליו
+
+  const projectId = useProjectId();
+  const [isLoading, setIsLoading] = useState(!projectId);
+
+  // useCallback שומר על אותה פונקציה, כדי שהיציאה לא תתחיל מחדש ב-render
+
+  const handleLoaded = useCallback(() => setIsLoading(false), []);
+
   return (
     <main id="top">
       <Navbar />
 
-      {/* הדפדפן נצמד לתחנה אחת בכל גלילה */}
+      {/* הדפדפן נצמד לתחנה אחת בכל גלילה, רק כשהסיפור על המסך.
+          באזורים שמתחתיו הגלילה חופשית, ולא מושכת חזרה למעלה */}
 
-      <GlobalStyles styles={{ html: { scrollSnapType: "y mandatory" } }} />
+      {isStoryOnScreen && <GlobalStyles styles={{ html: { scrollSnapType: "y mandatory" } }} />}
 
       <Box
         ref={storyRef}
@@ -72,6 +87,8 @@ function PortfolioPage() {
       </PageSections>
 
       <ProjectPage />
+
+      {isLoading && <LoadingScreen overlayRef={overlayRef} onDone={handleLoaded} />}
     </main>
   );
 }

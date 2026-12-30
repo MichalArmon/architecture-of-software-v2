@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import { scrollToSection } from "../../animation/scrollToSection.js";
 import { useActiveSection } from "../../animation/useActiveSection.js";
+import { BracketMark } from "../loading/BracketMark.jsx";
 import { MobileMenu } from "./MobileMenu.jsx";
 
 // הקישורים, לפי סדר האזורים בדף. id הוא ה-id של האזור
@@ -65,13 +66,22 @@ function Navbar() {
           fontSize: 15,
         }}
       >
+        {/* ה-M הקטנה. בפתיחה (data-text=0) היא מוסתרת, כי השם כבר כתוב בכותרת הגדולה */}
+
         <Box
           component="button"
           type="button"
+          aria-label="Michal Armon, back to top"
           onClick={() => scrollToSection("top")}
-          sx={{ ...buttonStyle, fontWeight: 700 }}
+          sx={{
+            ...buttonStyle,
+            transition: "opacity 0.5s, visibility 0.5s",
+            ...(!active && {
+              "body:has([data-text='0']) &": { opacity: 0, visibility: "hidden" },
+            }),
+          }}
         >
-          Michal Armon
+          <BracketMark fontSize={36} isStill isBold />
         </Box>
 
         <Box sx={{ display: { xs: "none", md: "flex" }, gap: 5 }}>

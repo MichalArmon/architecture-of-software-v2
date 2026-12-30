@@ -1,5 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import { settings } from "../../animation/portfolioTimeline.js";
+import { BracketLogo } from "../loading/BracketLogo.jsx";
+import { titleFont } from "./titleFont.js";
 
 // הטקסטים שמעל האנימציה. התוכן והמיקום של כל טקסט מגיעים מ-storyText ב-JSON.
 // השכבה שמסביב (StoryOverlay) יודעת איזה טקסט פעיל עכשיו
@@ -50,15 +52,15 @@ function StoryText({ text, index }) {
       <Typography
         component={index === 0 ? "h1" : "h2"}
         sx={{
-          ...getLineStyle(index, 0.3),
+          // השם מופיע במקום, בלי לעלות, כי הלוגו של מסך הטעינה נוחת עליו
+          ...getLineStyle(index, index === 0 ? 0 : 0.3),
+          ...(index === 0 && { transform: "none", whiteSpace: "nowrap" }),
+          ...titleFont,
           my: 1.5,
-          fontSize: "clamp(40px, 5vw, 84px)",
-          fontWeight: 200,
-          lineHeight: 1.05,
-          letterSpacing: "-0.02em",
         }}
+        {...(index === 0 && { id: "story-title", "aria-label": text.title })}
       >
-        {text.title}
+        {index === 0 ? <NameTitle name={text.title} /> : text.title}
       </Typography>
 
       {/* כמה שורות קצרות, כל אחת נכנסת אחרי הקודמת. הראשונה בולטת יותר.
@@ -80,6 +82,16 @@ function StoryText({ text, index }) {
         </Typography>
       ))}
     </Box>
+  );
+}
+
+// הכותרת הראשונה: Michal עם ה-M מהסימנים, ואחריה שם המשפחה מתוך ה-JSON
+
+function NameTitle({ name }) {
+  return (
+    <>
+      <BracketLogo isStill /> <span data-last-name>{name.split(" ")[1]}</span>
+    </>
   );
 }
 

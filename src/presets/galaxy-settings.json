@@ -5,6 +5,11 @@
     "networkMorph": [5.6, 8.6],
     "playbackSpeed": 1
   },
+  "loading": {
+    "minSeconds": 2.8,
+    "maxSeconds": 30,
+    "exitSeconds": 1.2
+  },
   "scroll": {
     "playbackSpeed": [3, 3, 2.5, 1.5],
     "catchUpSpeed": 4
@@ -15,7 +20,7 @@
   },
   "projectStack": {
     "scrollPerProject": 35,
-    "spacing": 0.8,
+    "spacing": 0.6,
     "desktop": { "tilt": -20, "turn": -36 },
     "mobile": { "tilt": -24, "turn": -16 }
   },

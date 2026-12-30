@@ -18,7 +18,8 @@ const edge = "max(6vw, (100% - 1280px) / 2)";
 
 const getRotation = ({ tilt, turn }) => `rotateX(${tilt}deg) rotateY(${turn}deg)`;
 
-// הפרויקטים כערימה של דפים שנסוגה לעומק. הגלילה מקדמת את הערימה
+// הפרויקטים כערימה של דפים שנסוגה לעומק. הגלילה מקדמת את הערימה,
+// ודף שעבר חוזר לסוף שלה. כך תמיד רואים את כל הפרויקטים
 
 function ProjectStack() {
   const trackRef = useRef();
@@ -75,6 +76,7 @@ function ProjectStack() {
         <Box
           sx={{
             "--width": { xs: "70vw", md: "min(38vw, 66vh)" },
+            "--count": projects.length,
             "--gap": `calc(var(--width) * ${spacing})`,
             position: "absolute",
             inset: 0,
@@ -98,7 +100,6 @@ function ProjectStack() {
                 key={project.id}
                 project={project}
                 index={index}
-                isPassed={index < current}
                 isLifted={index === active && active !== current}
                 onSelect={() => setPicked({ index, current })}
               />
