@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 
 // האם האלמנט נמצא עכשיו על המסך. בלי אלמנט (תצוגות הבדיקה) התשובה תמיד כן
 
-// חלק קטן מאוד מהאלמנט צריך להיראות. אלמנט שרק נוגע בקצה המסך לא נחשב
+// visiblePart: איזה חלק מהאלמנט צריך להיראות (1 = כולו). ברירת המחדל קטנה מאוד,
+// ורק אלמנט שנוגע בקצה המסך לא נחשב
 
-const visiblePart = 0.0001;
-
-function useIsOnScreen(elementRef) {
+function useIsOnScreen(elementRef, visiblePart = 0.0001) {
   const [isOnScreen, setIsOnScreen] = useState(true);
 
   useEffect(() => {
@@ -20,7 +19,7 @@ function useIsOnScreen(elementRef) {
     observer.observe(elementRef.current);
 
     return () => observer.disconnect();
-  }, [elementRef]);
+  }, [elementRef, visiblePart]);
 
   return isOnScreen;
 }

@@ -27,22 +27,40 @@
   },
   "skills": [
     {
-      "animation": "design",
+      "object": "layers",
       "title": "UI/UX design",
-      "body": "Interfaces that are clear, inviting and easy to use, from the first wireframe to the last detail.",
-      "items": ["Clean, modern interface design", "User flows and wireframes", "Responsive and accessible layouts", "Photoshop, Illustrator and After Effects"]
+      "body": "Interfaces, wireframes and responsive design.",
+      "tools": [
+        { "name": "Figma", "icon": "figma" },
+        { "name": "Photoshop", "icon": "adobephotoshop" },
+        { "name": "Illustrator", "icon": "adobeillustrator" },
+        { "name": "InDesign", "icon": "adobeindesign" },
+        { "name": "After Effects", "icon": "adobeaftereffects" },
+        { "name": "Premiere", "icon": "adobepremierepro" }
+      ]
     },
     {
-      "animation": "website",
-      "title": "Website development",
-      "body": "Designs turned into fast, living websites, with motion and 3D where they add something.",
-      "items": ["Websites and web apps in React", "Component-based interfaces with MUI", "Interactive 3D with Three.js and GLSL", "Motion and CSS animations"]
+      "object": "system",
+      "title": "Full-stack development",
+      "body": "React, APIs and databases, working together.",
+      "tools": [
+        { "name": "React", "icon": "react" },
+        { "name": "Node.js", "icon": "nodedotjs" },
+        { "name": "Express", "icon": "express" },
+        { "name": "Django", "icon": "django" },
+        { "name": "MongoDB", "icon": "mongodb" },
+        { "name": "PostgreSQL", "icon": "postgresql" }
+      ]
     },
     {
-      "animation": "backend",
-      "title": "Backend & databases",
-      "body": "The part you don't see: the logic, the data and the connections that make an application work.",
-      "items": ["REST APIs with Node.js and Express", "Python and Django REST", "MongoDB and PostgreSQL", "User authentication and AI integration"]
+      "object": "pavilion",
+      "title": "3D & interactive experiences",
+      "body": "Architecture, motion and real-time web graphics.",
+      "tools": [
+        { "name": "Three.js", "icon": "threedotjs" },
+        { "name": "React Three Fiber", "icon": "react" },
+        { "name": "GLSL", "icon": "glsl" }
+      ]
     }
   ]
 }

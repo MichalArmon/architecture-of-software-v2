@@ -1,5 +1,6 @@
 import { Box, Link, Typography } from "@mui/material";
 import { getProjectUrl, openProject } from "../../animation/projectRoute.js";
+import { TagLine } from "../ui/TagLine.jsx";
 
 // המידע על הפרויקט הקדמי: שם, משפט, טכנולוגיות וקישור. הכול מגיע מ-projects.json.
 // ProjectStack נותן key חדש לכל פרויקט, ולכן האנימציה רצה מחדש בכל החלפה
@@ -37,20 +38,7 @@ function ProjectCaption({ project, edge, lyingPhone }) {
 
       <Typography sx={{ mt: 0.75, fontSize: 18, lineHeight: 1.35 }}>{subtitle}</Typography>
 
-      <Box
-        sx={{ mt: 0.75, display: "flex", flexWrap: "wrap", fontSize: 15, color: "rgba(255, 255, 255, 0.7)" }}
-      >
-        {tags.slice(0, 4).map((tag, index) => (
-          <span key={tag}>
-            {index > 0 && (
-              <Box component="span" sx={{ mx: 1.25, color: "#FFC875" }}>
-                •
-              </Box>
-            )}
-            {tag}
-          </span>
-        ))}
-      </Box>
+      <TagLine tags={tags.slice(0, 4)} />
 
       <Link
         href={getProjectUrl(id)}
