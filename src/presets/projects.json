@@ -7,6 +7,7 @@
       {
         "id": "classflow",
         "title": "ClassFlow",
+        "subtitle": "Classroom management platform",
         "body": "A full-stack platform for managing students, classes, and assignments, with attendance tracking, personalized student insights, and AI-powered tools for teachers.",
         "tags": [
           "React",
@@ -17,13 +18,14 @@
           "JWT",
           "AI Integration"
         ],
-        "image": "/images/projects/class-flow.png",
+        "image": "/images/projects/class-flow.webp",
         "website": "https://classflow-project.netlify.app/",
         "code": "https://github.com/MichalArmon/ClassFlow-project"
       },
       {
         "id": "article-hub",
         "title": "Article Hub",
+        "subtitle": "Editorial platform with view predictions",
         "body": "A full-stack editorial platform featuring article management, user roles, favorites, comments, and interactive machine learning tools for predicting article views.",
         "tags": [
           "React",
@@ -34,16 +36,17 @@
           "JWT",
           "Scikit-learn"
         ],
-        "image": "/images/projects/article-hub.png",
+        "image": "/images/projects/article-hub.webp",
         "website": "https://article-hub-qa2w.onrender.com/",
         "code": "https://github.com/MichalArmon/django-react-final-project"
       },
       {
         "id": "ban-tao-resort",
         "title": "Ban Tao Resort",
+        "subtitle": "Resort management & booking system",
         "body": "A full-stack resort management and booking application.",
         "tags": ["React", "MUI", "Node.js", "MongoDB"],
-        "image": "/images/projects/ban-tao.png",
+        "image": "/images/projects/ban-tao.webp",
         "website": "https://ban-tao-resort.netlify.app/",
         "code": "https://github.com/MichalArmon/ban-tao2026"
       }
@@ -57,9 +60,10 @@
       {
         "id": "amms",
         "title": "AMMS",
+        "subtitle": "Architectural visualization portfolio",
         "body": "An architectural portfolio showcasing my work as an architect, from residential design to architectural projects and visualizations.",
         "tags": ["React", "Vite", "Web Design", "Architecture"],
-        "image": "/images/projects/amms.png",
+        "image": "/images/projects/amms.webp",
         "website": "https://amms.co.il/",
         "code": "https://github.com/MichalArmon/amms-website"
       }
@@ -73,36 +77,40 @@
       {
         "id": "chroma",
         "title": "CHROMA",
+        "subtitle": "Interactive 3D sculpture",
         "body": "An interactive 3D sculpture exploring the relationship between shape, light, and color.",
         "tags": ["React", "Three.js", "React Three Fiber"],
-        "image": "/images/projects/form.png",
+        "image": "/images/projects/form.webp",
         "website": "https://michalarmon.com/landing-pages/landing03",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
         "id": "aura",
         "title": "AURA",
+        "subtitle": "Beauty campaign landing page",
         "body": "A bold beauty campaign pairing oversized typography with striking product photography and cinematic motion.",
         "tags": ["React", "MUI", "Motion"],
-        "image": "/images/projects/aura.png",
+        "image": "/images/projects/aura.webp",
         "website": "https://michalarmon.com/landing-pages/landing02",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
         "id": "cafe-rega",
         "title": "Cafe Rega",
+        "subtitle": "Tel Aviv café landing page",
         "body": "A playful take on Tel Aviv café culture, with bold Hebrew typography, warm colors, and lively animations.",
         "tags": ["React", "MUI", "Motion", "RTL"],
-        "image": "/images/projects/Cafe.png",
+        "image": "/images/projects/Cafe.webp",
         "website": "https://michalarmon.com/landing-pages/landing04",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       },
       {
         "id": "orbit",
         "title": "ORBIT",
+        "subtitle": "Consulting studio landing page",
         "body": "A concept landing page for a consulting studio, where a glowing planet, orbiting rings and soft gradients lead the eye to one simple form.",
         "tags": ["React", "MUI", "CSS Animations"],
-        "image": "/images/projects/chroma.png",
+        "image": "/images/projects/chroma.webp",
         "website": "https://michalarmon.com/landing-pages/landing01",
         "code": "https://github.com/michalarmon/michalarmon-portfolio"
       }

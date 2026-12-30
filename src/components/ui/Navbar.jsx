@@ -66,7 +66,7 @@ function Navbar() {
           fontSize: 15,
         }}
       >
-        {/* ה-M הקטנה. בפתיחה (data-text=0) היא מוסתרת, כי השם כבר כתוב בכותרת הגדולה */}
+        {/* ה-M והשם. בפתיחה (data-text=0) הם מוסתרים, כי השם כבר כתוב בכותרת הגדולה */}
 
         <Box
           component="button"
@@ -75,13 +75,19 @@ function Navbar() {
           onClick={() => scrollToSection("top")}
           sx={{
             ...buttonStyle,
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            fontSize: 17,
+            fontWeight: 500,
             transition: "opacity 0.5s, visibility 0.5s",
             ...(!active && {
               "body:has([data-text='0']) &": { opacity: 0, visibility: "hidden" },
             }),
           }}
         >
-          <BracketMark fontSize={36} isStill isBold />
+          <BracketMark fontSize={30} isStill isBold />
+          Michal Armon
         </Box>
 
         <Box sx={{ display: { xs: "none", md: "flex" }, gap: 5 }}>

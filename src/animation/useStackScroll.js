@@ -36,13 +36,18 @@ function useStackScroll(trackRef, count) {
 
     function update() {
       const target = getTarget();
-      const distance = target - progress;
+
+      // הדרך הקצרה: מהפרויקט האחרון לראשון זה צעד אחד קדימה, ולא שבעה אחורה
+
+      const difference = target - progress;
+      const distance = difference - count * Math.round(difference / count);
+
       const isClose = Math.abs(distance) < 0.001 || reducedMotion.matches;
 
-      progress = isClose ? target : progress + distance * softness;
+      progress += isClose ? distance : distance * softness;
 
       track.style.setProperty("--progress", progress);
-      setCurrent(Math.round(progress));
+      setCurrent(((Math.round(progress) % count) + count) % count);
 
       // ממשיכים רק עד שמגיעים ליעד. בלי גלילה אין חישובים
 

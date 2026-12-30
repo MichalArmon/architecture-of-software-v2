@@ -33,7 +33,8 @@ function StoryText({ text, index }) {
         position: "absolute",
         // לפחות 76 פיקסלים, כדי שהטקסט יישאר מתחת לסרגל העליון
         top: { xs: "max(9vh, 76px)", md: `max(${text.top}, 76px)` },
-        left: { xs: 24, md: isRight ? "auto" : "6vw" },
+        // אותו קו התחלה כמו הלוגו שבסרגל: תוכן ברוחב 1280, או שוליים של 6vw
+        left: { xs: 24, md: isRight ? "auto" : "max(6vw, (100% - 1280px) / 2)" },
         right: { xs: 24, md: isRight ? "5vw" : "auto" },
         maxWidth: { md: text.width },
       }}

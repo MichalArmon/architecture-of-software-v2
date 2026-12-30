@@ -1,77 +1,87 @@
 import { Box } from "@mui/material";
 import { getProjectUrl, openProject } from "../../animation/projectRoute.js";
+import { ProjectEdge } from "./ProjectEdge.jsx";
+import { ProjectWindow } from "./ProjectWindow.jsx";
 
-// דף אחד בערימה.
-// --offset הוא המקום שלו: 0 = מקדימה, 1 = אחד מאחור, וכן הלאה עד סוף הערימה.
-// isLifted = העכבר עליו, ולכן הוא מתרומם מהערימה
+// המקום של חלון אחד בשורה.
+// --offset: 0 = מקדימה, 1 = הבא אחריו, וכן הלאה עד סוף השורה.
+// --near: כמה הוא התרחק מהקדמה, עד 1. --far: כמה צעדים הוא אחרי החלון השני.
+// --passed: כמה הוא כבר עבר את הקדמה, עד חצי
 
-function ProjectPlane({ project, index, isLifted, onSelect }) {
-  const { id, title, image } = project;
+const place = {
+  // mod הוא השארית מחילוק: חלון שעבר חצי צעד את הקדמה קופץ לסוף השורה
+  "--offset": "calc(mod(var(--index) - var(--progress, 0) + 0.5, var(--count)) - 0.5)",
+  "--near": "clamp(0, var(--offset), 1)",
+  "--far": "max(0, var(--offset) - 1)",
+  "--passed": "max(0, 0 - var(--offset))",
+  "--x": "calc(var(--near) * var(--next-x) + var(--far) * var(--step-x) - var(--passed) * 1.3)",
+  "--z": "calc(var(--near) * var(--next-z) + var(--far) * var(--step-z))",
 
-  // רק תנועה אמיתית של העכבר בוחרת דף, ולא דף שהגלילה העבירה מתחתיו
+  transform: `
+    translate3d(calc(var(--x) * var(--width)), 0, calc(var(--z) * var(--width) * -1))
+    rotateY(calc(var(--front-turn) + var(--near) * (var(--turn) - var(--front-turn))))
+  `,
 
-  function handlePointerMove(event) {
-    if (event.movementX !== 0 || event.movementY !== 0) onSelect();
+  // חלון שעובר נעלם, וחלון שחוזר לסוף השורה מופיע שם
+  "--visible": `calc(
+    clamp(0, 1 - var(--passed) * 2, 1)
+    * clamp(0, (var(--count) - 0.5 - var(--offset)) * 2, 1)
+  )`,
+  // החלונות הרחוקים כהים יותר
+  "--light": "clamp(0.4, 1.02 - var(--offset) * 0.09, 1)",
+};
+
+function ProjectPlane({ project, index, isFront, onSelect }) {
+  const { id, title } = project;
+
+  // לחיצה על החלון הקדמי פותחת את הפרויקט. לחיצה על חלון רחוק מביאה אותו קדימה
+
+  function handleClick(event) {
+    if (isFront) {
+      openProject(event, id, event.currentTarget.querySelector("img"));
+      return;
+    }
+
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+    onSelect();
   }
 
-  // מעבר עם Tab במקלדת מביא את הדף לקדמת הערימה
+  // מעבר עם Tab במקלדת מביא את החלון קדימה
 
   function handleKeyUp(event) {
-    if (event.key === "Tab") {
-      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
-    }
+    if (event.key === "Tab") onSelect();
   }
 
   return (
     <Box
       component="a"
       href={getProjectUrl(id)}
-      onClick={(event) => openProject(event, id, event.currentTarget.firstChild)}
-      onPointerMove={handlePointerMove}
+      aria-label={title}
+      onClick={handleClick}
       onKeyUp={handleKeyUp}
       style={{ "--index": index }}
       sx={{
-        // mod הוא השארית מחילוק: דף שעבר חצי צעד את הקדמה קופץ לסוף הערימה.
-        // לכן המקום תמיד בין מינוס חצי לבין count פחות חצי
-        "--offset": "calc(mod(var(--index) - var(--progress, 0) + 0.5, var(--count)) - 0.5)",
-        // כמה הדף כבר עבר את הקדמה, עד חצי. 0 כל עוד הוא בערימה
-        "--passed": "max(0, 0 - var(--offset))",
+        ...place,
         position: "absolute",
+        left: 0,
+        bottom: 0,
         width: "var(--width)",
-        aspectRatio: "16 / 10",
-        left: "calc(var(--width) / -2)",
-        top: "calc(var(--width) * -0.3125)",
-        transformStyle: "preserve-3d",
-        // הדפים מסודרים לעומק, ודף שעובר מחליק גם הצידה ולא מסתיר את הבא
-        transform:
-          "translate3d(calc(var(--passed) * var(--width) * -0.8), 0, calc(var(--offset) * var(--gap) * -1))",
+        // הציר הוא הפינה השמאלית שעל הרצפה
+        transformOrigin: "0 100%",
+        color: "inherit",
         outline: "none",
-        "&:focus-visible img": { outline: "2px solid #FFC875" },
+        // כדי שהעובי יהיה תלת-ממדי באמת. לכן גם הבהירות והשקיפות יושבות על החלקים שבפנים
+        transformStyle: "preserve-3d",
+        "& > *": { filter: "brightness(var(--light)) opacity(var(--visible))" },
+        "&:hover": { "--light": 1 },
+        "&:focus-visible [data-frame]": { outline: "2px solid #FFC875", outlineOffset: 4 },
       }}
     >
-      <Box
-        component="img"
-        src={image}
-        alt={title}
-        loading="lazy"
-        sx={{
-          display: "block",
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: "top",
-          border: "1px solid rgba(255, 255, 255, 0.25)",
-          // שני מספרים שמוכפלים: דף שעובר נעלם, ודף שחוזר לסוף הערימה מופיע
-          opacity: `calc(
-            clamp(0, 1 - var(--passed) * 2, 1)
-            * clamp(0, (var(--count) - 0.5 - var(--offset)) * 2, 1)
-          )`,
-          // הדפים הרחוקים כהים יותר, אבל לא שקופים, ולכן לא רואים אחד דרך השני
-          filter: "brightness(clamp(0.45, 1.2 - var(--offset) * 0.11, 1))",
-          transform: isLifted ? "translateY(-16%)" : "none",
-          transition: "transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1)",
-        }}
-      />
+      <ProjectEdge isFront={isFront} />
+
+      <ProjectWindow project={project} isFront={isFront} />
     </Box>
   );
 }
