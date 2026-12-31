@@ -11,7 +11,7 @@ import { addDissolve } from "../../shaders/peopleDissolveShader.js";
 
 const models = {
   walking: { path: "/models/people/walking-man.glb", scale: 0.01 },
-  sitting: { path: "/models/people/sitting-person.glb", scale: 1 },
+  sitting: { path: "/models/people/sitting-person-light.glb", scale: 1 },
 };
 
 const walkingSpeed = 0.8;
