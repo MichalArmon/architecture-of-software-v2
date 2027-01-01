@@ -5,12 +5,13 @@ import { useRef, useMemo, useEffect } from "react";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import preset from "../../presets/pavilion-view.json" with { type: "json" };
 import { settings } from "../../animation/portfolioTimeline.js";
+import { getPathLength, getWalkPoint } from "../../animation/walkPath.js";
 import { addDissolve } from "../../shaders/peopleDissolveShader.js";
 
 // שני המודלים הקיימים. כל אדם ב-JSON בוחר אחד מהם
 
 const models = {
-  walking: { path: "/models/people/walking-man.glb", scale: 0.01 },
+  walking: { path: "/models/people/walking-man-light.glb", scale: 0.01 },
   sitting: { path: "/models/people/sitting-person-light.glb", scale: 1 },
 };
 
@@ -20,17 +21,17 @@ const walkingSpeed = 0.8;
 
 function getDepthRange(viewPoint) {
   const distances = settings.people.flatMap((person) => {
-    const { position, rotation, walkRadius = 0 } = person;
+    if (!person.walkLength) {
+      return new THREE.Vector3().fromArray(person.position).distanceTo(viewPoint);
+    }
 
-    // מי שהולך מקיף את מרכז המעגל שלו, ומי שיושב נשאר במקום
+    // מי שהולך: בודקים 40 נקודות לאורך המסלול שלו
 
-    const distance = new THREE.Vector3(
-      position[0] + Math.cos(rotation) * walkRadius,
-      position[1],
-      position[2] - Math.sin(rotation) * walkRadius,
-    ).distanceTo(viewPoint);
+    return Array.from({ length: 40 }, (_, i) => {
+      const { x, z } = getWalkPoint(person, (getPathLength(person) * i) / 40);
 
-    return [distance - Math.abs(walkRadius), distance + Math.abs(walkRadius)];
+      return new THREE.Vector3(x, person.position[1], z).distanceTo(viewPoint);
+    });
   });
 
   return new THREE.Vector2(Math.min(...distances), Math.max(...distances));
@@ -39,16 +40,15 @@ function getDepthRange(viewPoint) {
 function Person({
   scale = 1,
   path,
-  position,
-  rotation = 0,
-  walking = false,
-  walkRadius = 3,
-  timeOffset = 0,
+  person,
   material,
   shadowMaterial,
   introRef,
   clockRef,
 }) {
+  const { position, rotation = 0, timeOffset = 0 } = person;
+  const walking = person.model === "walking";
+
   const group = useRef();
 
   // טעינת המודל והאנימציות שלו
@@ -81,27 +81,23 @@ function Person({
   }, [model, material, shadowMaterial, mixer, animations, walking]);
 
   useFrame(() => {
-    const time = clockRef.current;
-
     if (!group.current) return;
 
     group.current.visible = introRef.current.people > 0;
 
     // ההליכה נמשכת גם כשהסיפור מחכה לגלילה
+
     if (walking && animations.length > 0) {
-      // היסט קטן, כדי שההולכים לא יצעדו באותו קצב בדיוק
-      mixer.setTime(time + timeOffset);
+      // timeOffset: כמה שניות האדם כבר הולך כשהאתר נפתח. כך כל אחד מתחיל במקום אחר
 
-      // הליכה במעגל רחב, כדי שאפשר יהיה להמשיך ללכת בלי לצאת מהתמונה.
-      // רדיוס חיובי פונה לצד אחד, ושלילי לצד השני
-      const angle = rotation + (time * walkingSpeed) / walkRadius;
+      const time = clockRef.current + timeOffset;
 
-      group.current.position.x =
-        position[0] + walkRadius * (Math.cos(rotation) - Math.cos(angle));
+      mixer.setTime(time);
 
-      group.current.position.z =
-        position[2] + walkRadius * (Math.sin(angle) - Math.sin(rotation));
+      const { x, z, angle } = getWalkPoint(person, time * walkingSpeed);
 
+      group.current.position.x = x;
+      group.current.position.z = z;
       group.current.rotation.y = angle;
     }
   }, -2);
@@ -125,10 +121,17 @@ export function People({ introRef, clockRef }) {
       uViewPoint: { value: viewPoint },
       uDepthRange: { value: getDepthRange(viewPoint) },
       uMistColor: { value: new THREE.Color(settings.peopleWave.mistColor) },
+
+      // צבע לפי מרחק מהמבט הפותח: near עד distance[0] מטרים, far מ-distance[1]
+
+      uOpeningPoint: { value: new THREE.Vector3().fromArray(settings.cameraViews.opening.position) },
+      uColorDistance: { value: new THREE.Vector2().fromArray(settings.peopleColor.distance) },
+      uNearColor: { value: new THREE.Color(settings.peopleColor.near) },
+      uFarColor: { value: new THREE.Color(settings.peopleColor.far) },
     };
   }, []);
 
-  // חומר שחור אחיד, וחומר נוסף שממוסס גם את הצל
+  // חומר כהה אחיד, וחומר נוסף שממוסס גם את הצל
 
   const material = useMemo(
     () =>
@@ -159,11 +162,7 @@ export function People({ introRef, clockRef }) {
           key={i}
           path={models[person.model].path}
           scale={models[person.model].scale * (person.size ?? 1)}
-          position={person.position}
-          rotation={person.rotation}
-          walking={person.model === "walking"}
-          walkRadius={person.walkRadius}
-          timeOffset={person.timeOffset}
+          person={person}
           material={material}
           shadowMaterial={shadowMaterial}
           introRef={introRef}

@@ -1,10 +1,20 @@
 // האנשים מתמוססים כמו ערפל, בגל שמתקדם מהקרוב למצלמה אל הרחוק.
 // הפונקציה מוסיפה את האפקט לחומר קיים של Three.js
 
-// הדמות עצמה: מתבהרת בעדינות והופכת לשקופה
+// הדמות עצמה. קודם הצבע: כהה מקרוב ואפור בהיר מרחוק, כמו אוויר שמבהיר את מה שרחוק.
+// המרחק נמדד מהמבט הפותח, ולכן הצבע לא משתנה כשהמצלמה זזה.
+// אחר כך ההתמוססות: מתבהרת בעדינות והופכת לשקופה
 
 const mistEffect = `
   #include <tonemapping_fragment>
+
+  float farness = smoothstep(
+    uColorDistance.x,
+    uColorDistance.y,
+    distance(vPersonPosition, uOpeningPoint)
+  );
+
+  gl_FragColor.rgb = gl_FragColor.rgb * 0.5 + mix(uNearColor, uFarColor, farness);
 
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, dissolved * 0.7);
   gl_FragColor.a *= 1.0 - dissolved;
@@ -54,6 +64,11 @@ function addDissolve(material, uniforms, isShadow = false) {
         uniform vec3 uViewPoint;
         uniform vec2 uDepthRange;
         uniform vec3 uMistColor;
+
+        uniform vec3 uOpeningPoint;
+        uniform vec2 uColorDistance;
+        uniform vec3 uNearColor;
+        uniform vec3 uFarColor;
         `,
       )
       .replace(

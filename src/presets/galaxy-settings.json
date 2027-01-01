@@ -203,12 +203,15 @@
     "width": 0.55,
     "mistColor": "#C3CCDA"
   },
+  "peopleColor": {
+    "near": "#1C1C1C",
+    "far": "#85888C",
+    "distance": [11, 28]
+  },
   "people": [
-    { "model": "walking", "position": [-5, -0.05, -4], "rotation": 1.4, "walkRadius": 3 },
-    { "model": "sitting", "position": [2, -0.05, -5.5], "rotation": -0.9 },
-    { "model": "walking", "position": [7, -0.05, 2], "rotation": -1.2, "walkRadius": -3, "size": 0.94, "timeOffset": 0.6 },
-    { "model": "walking", "position": [-2, -0.05, 4.5], "rotation": 2.2, "walkRadius": -3, "size": 0.97, "timeOffset": 0.3 },
-    { "model": "sitting", "position": [-7, -0.05, 1], "rotation": 2.4 }
+    { "model": "sitting", "position": [-7, -0.05, 1], "rotation": 2.4 },
+    { "model": "walking", "position": [-7.5, -0.05, -1.8], "rotation": 0.92, "walkLength": 17, "turnRadius": 0.9, "timeOffset": 3.6 },
+    { "model": "walking", "position": [8, -0.05, 12.7], "rotation": 4.02, "walkLength": 13, "turnRadius": 1, "size": 0.96, "timeOffset": 5.3 }
   ],
   "godRays": {
     "enabled": false,
