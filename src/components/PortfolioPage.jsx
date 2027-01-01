@@ -23,7 +23,9 @@ function PortfolioPage() {
   const storyRef = useRef();
   const overlayRef = useRef();
 
-  useStepScroll(storyRef, overlayRef);
+  // goNext מעבירה לתחנה הבאה, כמו גלילה אחת. הרמז SCROLL משתמש בה בלחיצה
+
+  const goNext = useStepScroll(storyRef, overlayRef);
 
   const isStoryOnScreen = useIsOnScreen(storyRef);
 
@@ -70,7 +72,7 @@ function PortfolioPage() {
         <Box sx={{ position: "sticky", top: 0, height: "100vh" }}>
           <PortfolioScene storyRef={storyRef} overlayRef={overlayRef} />
 
-          <StoryOverlay overlayRef={overlayRef} />
+          <StoryOverlay overlayRef={overlayRef} onNext={isLoading ? null : goNext} />
         </Box>
       </Box>
 

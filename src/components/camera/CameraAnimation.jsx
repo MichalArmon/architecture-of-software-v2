@@ -25,7 +25,7 @@ function createMoves() {
   const above = createView(lines);
 
   return [
-    { from: inside, to: saved, range: times.opening },
+    { from: inside, to: saved, range: times.opening, quickStart: true },
     { from: saved, to: above, range: times.linesCamera, orbit: true },
     { from: above, to: saved, range: times.networkCamera, orbit: true },
   ];
@@ -71,7 +71,16 @@ export function CameraAnimation({ clockRef, galaxyOnly }) {
 
     // smootherstep מתחיל ומסיים לאט, כמו תנועת מצלמה בקולנוע
 
-    const progress = THREE.MathUtils.smootherstep(time, ...move.range);
+    const { smootherstep, clamp } = THREE.MathUtils;
+    const [startTime, endTime] = move.range;
+
+    let part = clamp((time - startTime) / (endTime - startTime), 0, 1);
+
+    // הגלילה הראשונה: יוצאים לדרך מהר יותר, כדי שיראו מיד שהיא עבדה
+
+    if (move.quickStart) part = part ** 0.7;
+
+    const progress = smootherstep(part, 0, 1);
 
     target.lerpVectors(move.from.target, move.to.target, progress);
 

@@ -8,9 +8,10 @@ const { startColor, endColor } = intro.background;
 const getVeil = (color) => `linear-gradient(${color} 55%, transparent)`;
 
 // כל מה שמופיע מעל הסצנה. writeStoryState שב-scrollStory.js רושם כאן את מצב הסיפור:
+// onNext מגיעה מ-PortfolioPage רק אחרי מסך הטעינה, ולכן הרמז לא מופיע לפני שאפשר לגלול.
 // data-text = הטקסט הפעיל, data-night = רקע כהה, data-waiting = מחכים לגלילה
 
-function StoryOverlay({ overlayRef }) {
+function StoryOverlay({ overlayRef, onNext }) {
   return (
     <Box
       ref={overlayRef}
@@ -43,7 +44,7 @@ function StoryOverlay({ overlayRef }) {
     >
       <StoryTexts />
 
-      <ScrollHint />
+      {onNext && <ScrollHint onNext={onNext} />}
     </Box>
   );
 }
