@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import { scrollToSection } from "../../animation/scrollToSection.js";
 import { useActiveSection } from "../../animation/useActiveSection.js";
+import { ContactDialog } from "../contact/ContactDialog.jsx";
 import { BracketMark } from "../loading/BracketMark.jsx";
 import { MobileMenu } from "./MobileMenu.jsx";
 
@@ -13,6 +14,10 @@ const links = [
   { id: "projects", label: "Work" },
   { id: "contact", label: "Contact" },
 ];
+
+// במחשב הקישור Contact הוחלף בכפתור Let's talk. בתפריט של הטלפון הוא נשאר
+
+const desktopLinks = links.filter(({ id }) => id !== "contact");
 
 const sectionIds = links.map(({ id }) => id);
 
@@ -32,6 +37,7 @@ const buttonStyle = {
 function Navbar() {
   const active = useActiveSection(sectionIds);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
 
   return (
     <Box
@@ -87,11 +93,16 @@ function Navbar() {
           }}
         >
           <BracketMark fontSize={30} isStill isBold />
-          Michal Armon
+
+          {/* בטלפון צר מאוד אין מקום לשם, ונשאר רק הלוגו */}
+
+          <Box component="span" sx={{ whiteSpace: "nowrap", "@media (max-width: 359px)": { display: "none" } }}>
+            Michal Armon
+          </Box>
         </Box>
 
-        <Box sx={{ display: { xs: "none", md: "flex" }, gap: 5 }}>
-          {links.map(({ id, label }) => (
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 2, md: 5 } }}>
+          {desktopLinks.map(({ id, label }) => (
             <Box
               key={id}
               component="button"
@@ -100,6 +111,7 @@ function Navbar() {
               onClick={() => scrollToSection(id)}
               sx={{
                 ...buttonStyle,
+                display: { xs: "none", md: "block" },
                 borderBottom: "2px solid transparent",
                 transition: "border-color 0.3s",
                 "&:hover, &[aria-current]": { borderColor: "#FFC875" },
@@ -108,15 +120,34 @@ function Navbar() {
               {label}
             </Box>
           ))}
-        </Box>
 
-        <Box
-          component="button"
-          type="button"
-          onClick={() => setIsMenuOpen(true)}
-          sx={{ ...buttonStyle, display: { md: "none" } }}
-        >
-          Menu
+          <Box
+            component="button"
+            type="button"
+            onClick={() => setIsContactOpen(true)}
+            sx={{
+              ...buttonStyle,
+              px: { xs: 1.75, md: 2.5 },
+              borderRadius: "30px",
+              bgcolor: "#FFC875",
+              color: "#08080A",
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+              transition: "background-color 0.3s",
+              "&:hover": { bgcolor: "#FFFFFF" },
+            }}
+          >
+            Let's talk
+          </Box>
+
+          <Box
+            component="button"
+            type="button"
+            onClick={() => setIsMenuOpen(true)}
+            sx={{ ...buttonStyle, display: { md: "none" } }}
+          >
+            Menu
+          </Box>
         </Box>
       </Box>
 
@@ -125,6 +156,8 @@ function Navbar() {
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
       />
+
+      <ContactDialog isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
     </Box>
   );
 }

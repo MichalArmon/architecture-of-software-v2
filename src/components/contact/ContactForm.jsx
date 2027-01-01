@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Box, Button, TextField, Typography } from "@mui/material";
 
 const gold = "#FFC875";
@@ -36,6 +36,10 @@ const messages = {
 
 function ContactForm({ endpoint }) {
   const [status, setStatus] = useState("idle");
+
+  // הטופס מופיע פעמיים: באזור Contact ובחלון. useId נותן לכל אחד מזהים משלו
+
+  const formId = useId();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -83,7 +87,7 @@ function ContactForm({ endpoint }) {
       sx={{ display: "flex", flexDirection: "column", gap: 4 }}
     >
       {fields.map((field) => (
-        <TextField key={field.name} {...field} id={`contact-${field.name}`} variant="standard" required fullWidth sx={fieldStyle} />
+        <TextField key={field.name} {...field} id={`${formId}-${field.name}`} variant="standard" required fullWidth sx={fieldStyle} />
       ))}
 
       {/* מלכודת לרובוטים: אדם לא רואה את השדה, והשירות מסנן הודעות שמילאו אותו */}

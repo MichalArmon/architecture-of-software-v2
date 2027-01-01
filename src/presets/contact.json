@@ -1,7 +1,12 @@
 {
   "endpoint": "https://formspree.io/f/xoeewogq",
   "text": "Have a project, a role or an idea in mind? Tell me about it, and I'll get back to you.",
+  "whatsapp": {
+    "number": "972586631566",
+    "message": "Hi Michal, I saw your portfolio and I'd like to talk."
+  },
   "links": [
+    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/michal-armon-5393381b5/" },
     { "label": "GitHub", "href": "https://github.com/MichalArmon" }
   ]
 }
